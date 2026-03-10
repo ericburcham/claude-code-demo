@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Autofac.Extensions.DependencyInjection" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="MediatR.Extensions.Autofac.DependencyInjection" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MidstreamHub.Contracts.Domain\MidstreamHub.Contracts.Domain.csproj" />
+    <ProjectReference Include="..\..\Shared\MidstreamHub.Infrastructure.Common\MidstreamHub.Infrastructure.Common.csproj" />
+  </ItemGroup>
+
+</Project>
