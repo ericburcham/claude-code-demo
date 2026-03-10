@@ -1,6 +1,7 @@
 namespace MidstreamHub.Contracts.Application.Commands.CreateContract;
 
 using FluentValidation;
+using MidstreamHub.Contracts.Domain.Enums;
 
 public class CreateContractCommandValidator : AbstractValidator<CreateContractCommand>
 {
@@ -16,7 +17,9 @@ public class CreateContractCommandValidator : AbstractValidator<CreateContractCo
             .NotEmpty();
 
         RuleFor(x => x.ContractType)
-            .NotEmpty();
+            .NotEmpty()
+            .Must(value => Enum.TryParse<ContractType>(value, ignoreCase: true, out _))
+            .WithMessage("ContractType must be one of: Supply, Transport, Exchange.");
 
         RuleFor(x => x.EffectiveDate)
             .NotEmpty();

@@ -80,6 +80,18 @@ public class CreateContractCommandValidatorTests
         Assert.That(result.IsValid, Is.False);
     }
 
+    [Test]
+    public void Validate_InvalidContractType_IsInvalid()
+    {
+        var command = CreateValidCommand();
+        command.ContractType = "InvalidType";
+
+        var result = _validator.Validate(command);
+
+        Assert.That(result.IsValid, Is.False);
+        Assert.That(result.Errors[0].ErrorMessage, Does.Contain("ContractType must be one of"));
+    }
+
     private static CreateContractCommand CreateValidCommand()
     {
         return new CreateContractCommand

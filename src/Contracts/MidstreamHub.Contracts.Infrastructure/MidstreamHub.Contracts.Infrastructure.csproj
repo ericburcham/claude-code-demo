@@ -6,7 +6,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MidstreamHub.Contracts.Application\MidstreamHub.Contracts.Application.csproj" />
     <ProjectReference Include="..\MidstreamHub.Contracts.Domain\MidstreamHub.Contracts.Domain.csproj" />
   </ItemGroup>
 
