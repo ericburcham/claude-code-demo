@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>MidstreamHub.Domain.Common</PackageId>
+    <Description>Shared domain primitives and base classes for MidstreamHub</Description>
+  </PropertyGroup>
+
+</Project>

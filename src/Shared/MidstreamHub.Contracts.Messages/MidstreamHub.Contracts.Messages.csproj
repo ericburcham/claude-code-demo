@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>MidstreamHub.Contracts.Messages</PackageId>
+    <Description>NServiceBus message contracts and shared DTOs for MidstreamHub</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NServiceBus" />
+  </ItemGroup>
+
+</Project>

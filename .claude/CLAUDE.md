@@ -37,6 +37,9 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 ## Coding Standards
 
 - All code MUST pass StyleCop analysis using the ruleset at `src/StyleCopAnalyzers.ruleset`
+- Do NOT prefix local calls with `this.` (SX1101 enforced)
+- Private fields MUST start with underscore `_` (SX1309 enforced)
+- Using directives go INSIDE namespace declarations
 - Use `Directory.Build.props` for shared project properties
 - Use `Directory.Packages.props` for all package version management
 - Autofac modules: one per CLEAN layer per service (e.g., `ContractsDomainModule`, `ContractsInfrastructureModule`)

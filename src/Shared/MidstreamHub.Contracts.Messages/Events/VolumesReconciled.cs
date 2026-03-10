@@ -1,0 +1,12 @@
+namespace MidstreamHub.Contracts.Messages.Events;
+
+using NServiceBus;
+
+public class VolumesReconciled : IEvent
+{
+    public Guid BalancePeriodId { get; set; }
+
+    public Guid NominationId { get; set; }
+
+    public decimal Variance { get; set; }
+}
