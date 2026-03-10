@@ -29,7 +29,8 @@
 
     <!-- Messaging -->
     <PackageVersion Include="NServiceBus" Version="9.2.5" />
-    <PackageVersion Include="NServiceBus.Transport.RabbitMQ" Version="9.1.2" />
+    <PackageVersion Include="NServiceBus.Extensions.Hosting" Version="3.0.1" />
+    <PackageVersion Include="NServiceBus.RabbitMQ" Version="9.2.2" />
     <PackageVersion Include="NServiceBus.Persistence.Sql" Version="8.1.1" />
 
     <!-- Testing -->
