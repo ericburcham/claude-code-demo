@@ -44,8 +44,8 @@ public class Program
             var transport = endpointConfiguration.UseTransport<NServiceBus.RabbitMQTransport>();
             transport.UseConventionalRoutingTopology(NServiceBus.QueueType.Quorum);
             transport.ConnectionString(
-                $"host={builder.Configuration["RabbitMQ__Host"] ?? "localhost"};" +
-                $"port={builder.Configuration["RabbitMQ__Port"] ?? "5672"}");
+                $"host={builder.Configuration["RabbitMQ:Host"] ?? "localhost"};" +
+                $"port={builder.Configuration["RabbitMQ:Port"] ?? "5672"}");
 
             var persistence = endpointConfiguration.UsePersistence<NServiceBus.SqlPersistence>();
             var dialect = persistence.SqlDialect<NServiceBus.SqlDialect.MsSqlServer>();
