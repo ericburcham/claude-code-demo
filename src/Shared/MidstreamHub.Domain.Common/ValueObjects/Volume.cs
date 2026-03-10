@@ -8,6 +8,11 @@ public class Volume : ValueObject
         UnitOfMeasure = unitOfMeasure;
     }
 
+    private Volume()
+    {
+        UnitOfMeasure = null!;
+    }
+
     public decimal Amount { get; }
 
     public UnitOfMeasure UnitOfMeasure { get; }

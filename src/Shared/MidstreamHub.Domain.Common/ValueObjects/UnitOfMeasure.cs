@@ -9,6 +9,12 @@ public class UnitOfMeasure : ValueObject
         ConversionFactorToBbl = conversionFactorToBbl;
     }
 
+    private UnitOfMeasure()
+    {
+        Code = null!;
+        Name = null!;
+    }
+
     public string Code { get; }
 
     public string Name { get; }

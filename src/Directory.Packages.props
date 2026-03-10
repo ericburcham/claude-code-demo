@@ -4,8 +4,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- DI Container -->
+    <!-- DI Container (Autofac + MediatR integration) -->
     <PackageVersion Include="Autofac.Extensions.DependencyInjection" Version="10.0.0" />
+    <PackageVersion Include="MediatR.Extensions.Autofac.DependencyInjection" Version="12.1.0" />
 
     <!-- Migrations -->
     <PackageVersion Include="FluentMigrator" Version="6.2.0" />
@@ -22,6 +23,9 @@
     <!-- EF Core -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.0-preview.1.25081.2" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0-preview.1.25081.2" />
+
+    <!-- SQL Client (needed for NServiceBus SQL persistence) -->
+    <PackageVersion Include="Microsoft.Data.SqlClient" Version="6.0.1" />
 
     <!-- Messaging -->
     <PackageVersion Include="NServiceBus" Version="9.2.5" />
