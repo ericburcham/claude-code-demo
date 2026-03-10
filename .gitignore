@@ -416,3 +416,23 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+# JetBrains Rider
+.idea/
+*.sln.iml
+
+# Nuke
+.nuke/temp/
+
+# Node.js
+node_modules/
+dist/
+.pnp.*
+.yarn/
+
+# Vite
+*.local
+
+# Local NuGet packages (keep the directory, ignore contents)
+local-nuget/*.nupkg
+local-nuget/*.snupkg

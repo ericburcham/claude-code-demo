@@ -69,7 +69,7 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 2. Follow the Contracts service as the reference implementation
 3. Add K8S manifests to `k8s/services/` and `k8s/migrations/`
 4. Add Tilt resources to the Tiltfile
-5. Add projects to `MidstreamHub.sln`
+5. Add projects to `MidstreamHub.slnx`
 6. Register NServiceBus endpoint in the Api project
 7. Add API route prefix: `/api/{sor-name}/`
 8. Add nginx ingress route

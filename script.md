@@ -114,7 +114,7 @@ claude-code-demo/
 │       ├── accounting-api.yaml
 │       └── web-ui.yaml
 ├── src/
-│   ├── MidstreamHub.sln
+│   ├── MidstreamHub.slnx
 │   ├── Directory.Build.props
 │   ├── Directory.Packages.props
 │   ├── stylecop.json
@@ -263,7 +263,7 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 2. Follow the Contracts service as the reference implementation
 3. Add K8S manifests to `k8s/services/` and `k8s/migrations/`
 4. Add Tilt resources to the Tiltfile
-5. Add projects to `MidstreamHub.sln`
+5. Add projects to `MidstreamHub.slnx`
 6. Register NServiceBus endpoint in the Api project
 7. Add API route prefix: `/api/{sor-name}/`
 8. Add nginx ingress route
@@ -457,7 +457,7 @@ Hooks configuration goes in `.claude/settings.json`. Created by Prompt P02.
     },
     "post-file-save": {
       "pattern": "*.cs",
-      "command": "dotnet format src/MidstreamHub.sln --include ${file} --verify-no-changes 2>&1 || dotnet format src/MidstreamHub.sln --include ${file}",
+      "command": "dotnet format src/MidstreamHub.slnx --include ${file} --verify-no-changes 2>&1 || dotnet format src/MidstreamHub.slnx --include ${file}",
       "description": "Auto-format C# files on save per StyleCop rules"
     }
   }
@@ -492,11 +492,11 @@ for MidstreamHub. You receive a service name and aggregate root description.
 7. Create Migrations class library with initial migration
 8. Create Migrations.Runner console app
 9. Create Tests project with at least one unit test and one integration test
-10. Add all projects to MidstreamHub.sln
+10. Add all projects to MidstreamHub.slnx
 11. Add K8S manifests (service deployment + migration job)
 12. Add Tilt resources to Tiltfile
 13. Add nginx ingress route
-14. Verify: `dotnet build src/MidstreamHub.sln`
+14. Verify: `dotnet build src/MidstreamHub.slnx`
 ```
 
 ### `.claude/agents/frontend-feature.md`
@@ -546,7 +546,7 @@ platform built as a distributed .NET 10 microservice system.
 
 2. Create a .gitignore appropriate for .NET, Node.js, Rider/VS, and Nuke.
 
-3. Create the solution file at src/MidstreamHub.sln (empty for now).
+3. Create the solution file at src/MidstreamHub.slnx (empty for now).
 
 4. Create src/Directory.Build.props with:
    - TargetFramework: net10.0
@@ -672,10 +672,10 @@ development lifecycle and CI/CD pipeline.
 
 2. Create build/Build.cs with these targets (in dependency order):
    - Clean: clean all bin/obj directories under src/
-   - Restore: dotnet restore src/MidstreamHub.sln
-   - Compile: dotnet build src/MidstreamHub.sln --no-restore
-   - Test: dotnet test src/MidstreamHub.sln --no-build --filter Category=Unit
-   - IntegrationTest: dotnet test src/MidstreamHub.sln --no-build --filter Category=Integration
+   - Restore: dotnet restore src/MidstreamHub.slnx
+   - Compile: dotnet build src/MidstreamHub.slnx --no-restore
+   - Test: dotnet test src/MidstreamHub.slnx --no-build --filter Category=Unit
+   - IntegrationTest: dotnet test src/MidstreamHub.slnx --no-build --filter Category=Integration
    - Pack: dotnet pack the shared NuGet packages to local-nuget/ folder
    - DockerBuild: build Docker images for each API service and migration runner
 
@@ -991,9 +991,9 @@ and NGL products in a midstream oil & gas context.
 - Integration test: Fluent Migrator migrations apply cleanly to a fresh SQL Server
 
 ## Final Steps
-1. Add all projects to MidstreamHub.sln
+1. Add all projects to MidstreamHub.slnx
 2. Create k8s/services/contracts-api.yaml deployment + service
-3. Verify `dotnet build src/MidstreamHub.sln` succeeds
+3. Verify `dotnet build src/MidstreamHub.slnx` succeeds
 4. Verify Tilt picks up the new service
 5. Commit with message: "feat: implement Contracts service (reference implementation)"
 ```

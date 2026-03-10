@@ -1,0 +1,49 @@
+<Project>
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- DI Container -->
+    <PackageVersion Include="Autofac.Extensions.DependencyInjection" Version="10.0.0" />
+
+    <!-- Migrations -->
+    <PackageVersion Include="FluentMigrator" Version="6.2.0" />
+    <PackageVersion Include="FluentMigrator.Runner" Version="6.2.0" />
+    <PackageVersion Include="FluentMigrator.Runner.SqlServer" Version="6.2.0" />
+
+    <!-- Validation -->
+    <PackageVersion Include="FluentValidation" Version="11.11.0" />
+    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="11.11.0" />
+
+    <!-- Mediator -->
+    <PackageVersion Include="MediatR" Version="12.4.1" />
+
+    <!-- EF Core -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.0-preview.1.25081.2" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0-preview.1.25081.2" />
+
+    <!-- Messaging -->
+    <PackageVersion Include="NServiceBus" Version="9.2.5" />
+    <PackageVersion Include="NServiceBus.Transport.RabbitMQ" Version="9.1.2" />
+    <PackageVersion Include="NServiceBus.Persistence.Sql" Version="8.1.1" />
+
+    <!-- Testing -->
+    <PackageVersion Include="NUnit" Version="4.3.2" />
+    <PackageVersion Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageVersion Include="Testcontainers" Version="4.3.0" />
+    <PackageVersion Include="Testcontainers.MsSql" Version="4.3.0" />
+    <PackageVersion Include="Testcontainers.RabbitMq" Version="4.3.0" />
+
+    <!-- Code Analysis -->
+    <PackageVersion Include="StyleCop.Analyzers" Version="1.2.0-beta.556" />
+
+    <!-- API -->
+    <PackageVersion Include="Swashbuckle.AspNetCore" Version="7.2.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.0-preview.1.25120.3" />
+
+    <!-- Build -->
+    <PackageVersion Include="Nuke.Common" Version="9.0.4" />
+  </ItemGroup>
+</Project>
