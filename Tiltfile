@@ -6,7 +6,7 @@
 # ============================================================================
 
 # Services that have been implemented (add to this list as services are built)
-ACTIVE_SERVICES = ["contracts", "nominations"]
+ACTIVE_SERVICES = ["contracts"]
 
 # Service port mappings
 SERVICE_PORTS = {
@@ -50,18 +50,8 @@ k8s_resource(
     labels=["infrastructure"],
 )
 
-# Nginx Ingress (resource name comes from the Ingress manifest)
-k8s_resource(
-    "midstreamhub-ingress",
-    labels=["infrastructure"],
-    resource_deps=["sqlserver", "rabbitmq"],
-)
-
-# ConfigMap (non-workload, just track it)
-k8s_resource(
-    "midstreamhub-config",
-    labels=["infrastructure"],
-)
+# Nginx Ingress and ConfigMap are non-workload resources;
+# Tilt tracks them automatically via k8s_yaml above.
 
 # ============================================================================
 # Migration Jobs
@@ -76,12 +66,14 @@ for svc in ACTIVE_SERVICES:
         dockerfile="Dockerfile.migrations",
         build_args={"SERVICE_NAME": name},
         only=[
+            "docker/certs",
             "src/MidstreamHub.sln",
             "src/Directory.Build.props",
             "src/Directory.Packages.props",
             "src/StyleCopAnalyzers.ruleset",
             "src/stylecop.json",
             "src/nuget.config",
+            "local-nuget",
             "src/Shared",
             "src/%s/MidstreamHub.%s.Migrations" % (name, name),
             "src/%s/MidstreamHub.%s.Migrations.Runner" % (name, name),
@@ -110,12 +102,14 @@ for svc in ACTIVE_SERVICES:
         dockerfile="Dockerfile.api",
         build_args={"SERVICE_NAME": name},
         only=[
+            "docker/certs",
             "src/MidstreamHub.sln",
             "src/Directory.Build.props",
             "src/Directory.Packages.props",
             "src/StyleCopAnalyzers.ruleset",
             "src/stylecop.json",
             "src/nuget.config",
+            "local-nuget",
             "src/Shared",
             "src/%s" % name,
         ],
@@ -136,32 +130,32 @@ for svc in ACTIVE_SERVICES:
     )
 
 # ============================================================================
-# React Frontend
+# React Frontend (uncomment when web-ui is implemented)
 # ============================================================================
 
-docker_build(
-    "midstreamhub/web-ui",
-    context=".",
-    dockerfile="Dockerfile.web",
-    target="dev",
-    only=[
-        "src/Web/midstreamhub-ui",
-    ],
-    live_update=[
-        fall_back_on(["src/Web/midstreamhub-ui/package.json", "src/Web/midstreamhub-ui/package-lock.json"]),
-        sync("src/Web/midstreamhub-ui/src", "/app/src"),
-        sync("src/Web/midstreamhub-ui/public", "/app/public"),
-        sync("src/Web/midstreamhub-ui/index.html", "/app/index.html"),
-    ],
-)
-
-k8s_yaml("k8s/services/web-ui.yaml")
-
-k8s_resource(
-    "web-ui",
-    port_forwards=["3000:3000"],
-    labels=["frontend"],
-)
+# docker_build(
+#     "midstreamhub/web-ui",
+#     context=".",
+#     dockerfile="Dockerfile.web",
+#     target="dev",
+#     only=[
+#         "src/Web/midstreamhub-ui",
+#     ],
+#     live_update=[
+#         fall_back_on(["src/Web/midstreamhub-ui/package.json", "src/Web/midstreamhub-ui/package-lock.json"]),
+#         sync("src/Web/midstreamhub-ui/src", "/app/src"),
+#         sync("src/Web/midstreamhub-ui/public", "/app/public"),
+#         sync("src/Web/midstreamhub-ui/index.html", "/app/index.html"),
+#     ],
+# )
+#
+# k8s_yaml("k8s/services/web-ui.yaml")
+#
+# k8s_resource(
+#     "web-ui",
+#     port_forwards=["3000:3000"],
+#     labels=["frontend"],
+# )
 
 # ============================================================================
 # Tilt Buttons

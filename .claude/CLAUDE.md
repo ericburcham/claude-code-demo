@@ -66,12 +66,23 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 - React app: `src/Web/midstreamhub-ui/`
 - Nuke build: `build/Build.cs`
 
+## Docker & Tilt Conventions
+
+- **Local NuGet feed**: `src/nuget.config` references `../local-nuget` (relative path). Inside Docker (`WORKDIR /src`), this resolves to `/local-nuget`. All Dockerfiles must `COPY local-nuget/ /local-nuget/` and Tilt `only` filters must include `"local-nuget"`.
+- **Corporate proxy SSL cert**: Containers cannot reach nuget.org without the proxy root cert at `docker/certs/RootCert.pem`. All Dockerfiles must COPY it to `/usr/local/share/ca-certificates/RootCert.crt` and run `update-ca-certificates` BEFORE any `dotnet restore`. Tilt `only` filters must include `"docker/certs"`.
+- **Database creation**: SQL Server does not auto-create the `MidstreamHub` database. Every migration K8S Job must include an `initContainers` entry using `mcr.microsoft.com/mssql-tools:latest` that waits for SQL Server readiness and runs `IF DB_ID('MidstreamHub') IS NULL CREATE DATABASE [MidstreamHub]`. See `k8s/migrations/contracts-migrations.yaml` as the reference template.
+- **Tiltfile ACTIVE_SERVICES**: Only add a service when ALL its required artifacts exist (k8s manifests, source projects, Dockerfiles). Missing files cause Tilt load errors.
+- **No `--no-restore`**: Do not use `--no-restore` on `dotnet publish` in Dockerfiles to avoid stale NuGet cache issues.
+
 ## When Creating a New Service
 
 1. Create all CLEAN layers (Api, Application, Domain, Infrastructure, Migrations, Migrations.Runner, Tests)
 2. Follow the Contracts service as the reference implementation
 3. Add K8S manifests to `k8s/services/` and `k8s/migrations/`
+   - Migration Job must include the `initContainers` wait-for-db pattern (see `contracts-migrations.yaml`)
 4. Add Tilt resources to the Tiltfile
+   - Include `"docker/certs"` and `"local-nuget"` in all `docker_build` `only` filters
+   - Only add to `ACTIVE_SERVICES` when all artifacts are in place
 5. Add projects to `MidstreamHub.sln`
 6. Register NServiceBus endpoint in the Api project
 7. Add API route prefix: `/api/{sor-name}/`

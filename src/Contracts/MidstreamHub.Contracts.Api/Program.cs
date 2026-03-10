@@ -39,6 +39,8 @@ public class Program
         {
             var endpointConfiguration = new NServiceBus.EndpointConfiguration("MidstreamHub.Contracts");
 
+            endpointConfiguration.UseSerialization<NServiceBus.SystemJsonSerializer>();
+
             var transport = endpointConfiguration.UseTransport<NServiceBus.RabbitMQTransport>();
             transport.UseConventionalRoutingTopology(NServiceBus.QueueType.Quorum);
             transport.ConnectionString(

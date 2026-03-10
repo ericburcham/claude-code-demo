@@ -8,6 +8,10 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS restore
 ARG SERVICE_NAME
 WORKDIR /src
 
+# Trust corporate proxy root certificate
+COPY docker/certs/RootCert.pem /usr/local/share/ca-certificates/RootCert.crt
+RUN update-ca-certificates
+
 # Copy solution and central build files
 COPY src/MidstreamHub.sln .
 COPY src/Directory.Build.props .
@@ -15,6 +19,7 @@ COPY src/Directory.Packages.props .
 COPY src/StyleCopAnalyzers.ruleset .
 COPY src/stylecop.json .
 COPY src/nuget.config .
+COPY local-nuget/ /local-nuget/
 
 # Copy shared project files
 COPY src/Shared/MidstreamHub.Contracts.Messages/MidstreamHub.Contracts.Messages.csproj \
@@ -39,7 +44,7 @@ COPY src/Shared/ Shared/
 COPY src/${SERVICE_NAME}/MidstreamHub.${SERVICE_NAME}.Migrations/ ${SERVICE_NAME}/MidstreamHub.${SERVICE_NAME}.Migrations/
 COPY src/${SERVICE_NAME}/MidstreamHub.${SERVICE_NAME}.Migrations.Runner/ ${SERVICE_NAME}/MidstreamHub.${SERVICE_NAME}.Migrations.Runner/
 RUN dotnet publish ${SERVICE_NAME}/MidstreamHub.${SERVICE_NAME}.Migrations.Runner/MidstreamHub.${SERVICE_NAME}.Migrations.Runner.csproj \
-    -c Release -o /app/publish --no-restore
+    -c Release -o /app/publish
 
 # Stage 3: Runtime
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
