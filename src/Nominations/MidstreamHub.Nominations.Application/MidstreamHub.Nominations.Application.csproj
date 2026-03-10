@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Autofac.Extensions.DependencyInjection" />
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="MediatR" />
+    <PackageReference Include="MediatR.Extensions.Autofac.DependencyInjection" />
+    <PackageReference Include="NServiceBus" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MidstreamHub.Nominations.Domain\MidstreamHub.Nominations.Domain.csproj" />
+    <ProjectReference Include="..\..\Shared\MidstreamHub.Infrastructure.Common\MidstreamHub.Infrastructure.Common.csproj" />
+    <ProjectReference Include="..\..\Shared\MidstreamHub.Nominations.Messages\MidstreamHub.Nominations.Messages.csproj" />
+  </ItemGroup>
+
+</Project>

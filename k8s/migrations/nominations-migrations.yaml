@@ -1,0 +1,48 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: nominations-migrations
+  namespace: midstreamhub
+spec:
+  backoffLimit: 3
+  template:
+    spec:
+      restartPolicy: Never
+      initContainers:
+        - name: wait-for-db
+          image: mcr.microsoft.com/mssql-tools:latest
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              echo "Waiting for SQL Server..."
+              for i in $(seq 1 30); do
+                /opt/mssql-tools/bin/sqlcmd -S $(SqlServer__Host),$(SqlServer__Port) -U sa -P "$(SA_PASSWORD)" -Q "SELECT 1" > /dev/null 2>&1
+                if [ $? -eq 0 ]; then
+                  echo "SQL Server is ready."
+                  break
+                fi
+                echo "Not ready yet (attempt $i/30)..."
+                sleep 2
+              done
+              echo "Creating MidstreamHub database if not exists..."
+              /opt/mssql-tools/bin/sqlcmd -S $(SqlServer__Host),$(SqlServer__Port) -U sa -P "$(SA_PASSWORD)" \
+                -Q "IF DB_ID('MidstreamHub') IS NULL CREATE DATABASE [MidstreamHub]"
+          env:
+            - name: SA_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: sqlserver-secret
+                  key: SA_PASSWORD
+          envFrom:
+            - configMapRef:
+                name: midstreamhub-config
+      containers:
+        - name: migration
+          image: midstreamhub/nominations-migrations
+          command: ["dotnet", "MidstreamHub.Nominations.Migrations.Runner.dll"]
+          env:
+            - name: ConnectionStrings__Nominations
+              value: "Server=$(SqlServer__Host),$(SqlServer__Port);Database=MidstreamHub;User Id=sa;Password=MidstreamHub_Dev123!;TrustServerCertificate=true"
+          envFrom:
+            - configMapRef:
+                name: midstreamhub-config

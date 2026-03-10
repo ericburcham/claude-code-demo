@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nominations-api
+  namespace: midstreamhub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nominations-api
+  template:
+    metadata:
+      labels:
+        app: nominations-api
+    spec:
+      containers:
+        - name: nominations-api
+          image: midstreamhub/nominations-api
+          command: ["dotnet", "MidstreamHub.Nominations.Api.dll"]
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ConnectionStrings__Nominations
+              value: "Server=$(SqlServer__Host),$(SqlServer__Port);Database=MidstreamHub;User Id=sa;Password=MidstreamHub_Dev123!;TrustServerCertificate=true"
+            - name: ContractsApi__BaseUrl
+              value: "http://contracts-api:5001"
+          envFrom:
+            - configMapRef:
+                name: midstreamhub-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nominations-api
+  namespace: midstreamhub
+spec:
+  selector:
+    app: nominations-api
+  ports:
+    - port: 5002
+      targetPort: 8080

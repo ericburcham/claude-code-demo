@@ -6,7 +6,7 @@
 # ============================================================================
 
 # Services that have been implemented (add to this list as services are built)
-ACTIVE_SERVICES = ["contracts"]
+ACTIVE_SERVICES = ["contracts", "nominations"]
 
 # Service port mappings
 SERVICE_PORTS = {

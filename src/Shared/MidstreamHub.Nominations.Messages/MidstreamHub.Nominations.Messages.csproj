@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <IsPackable>true</IsPackable>
+    <PackageId>MidstreamHub.Nominations.Messages</PackageId>
+    <Description>NServiceBus message contracts for the Nominations service</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NServiceBus" />
+  </ItemGroup>
+
+</Project>
