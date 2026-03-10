@@ -29,9 +29,9 @@ Note: `CreatedAt` and `UpdatedAt` are inherited from `EntityBase<Guid>` (via `Ag
 - `Suspend()` — transitions Active → Suspended; throws if not Active
 - `IsEffective(DateTime date)` — returns true if Status is Active and date is within EffectiveDate..ExpirationDate
 
-### Counterparty (Aggregate Root — `AggregateRoot<Guid>`)
+### Counterparty (Reference Entity — `EntityBase<Guid>`)
 
-Independent reference data with its own identity, lifecycle, and repository.
+Independent reference data with its own identity, lifecycle, and repository. Uses `EntityBase` rather than `AggregateRoot` since it doesn't raise domain events or enforce complex invariants.
 
 | Property | Type |
 |----------|------|
@@ -40,9 +40,9 @@ Independent reference data with its own identity, lifecycle, and repository.
 | ShortCode | string (unique, e.g., "ACME") |
 | IsActive | bool |
 
-### Product (Aggregate Root — `AggregateRoot<Guid>`)
+### Product (Reference Entity — `EntityBase<Guid>`)
 
-Independent reference data with its own identity, lifecycle, and repository.
+Independent reference data with its own identity, lifecycle, and repository. Uses `EntityBase` rather than `AggregateRoot` since it doesn't raise domain events or enforce complex invariants.
 
 | Property | Type |
 |----------|------|
@@ -184,7 +184,7 @@ Endpoints organized in a static `ContractEndpoints` class with `MapContractEndpo
 File: `k8s/services/contracts-api.yaml`
 
 - **Deployment**: 1 replica, image `midstreamhub-contracts-api`, containerPort 8080, env from ConfigMap + Secret
-- **Service**: ClusterIP, port 5001 → targetPort 8080 (container uses ASP.NET Core default 8080; K8S Service exposes on the assigned 5001)
+- **Service**: ClusterIP, port 5001 → targetPort 8080 (all containers listen on 8080; unique ports exist only at the K8S Service layer)
 - **Migration Job**: image `midstreamhub-contracts-migrations`, env from ConfigMap + Secret
 
 ## Integration Checklist
@@ -201,7 +201,7 @@ Per CLAUDE.md "When Creating a New Service":
 
 ## Key Design Decisions
 
-1. Counterparty and Product are **independent aggregate roots**, not entities owned by the Contract aggregate. They have their own repositories and lifecycle.
+1. Counterparty and Product are **independent reference entities** (`EntityBase<Guid>`), not owned by the Contract aggregate. They have their own repositories and lifecycle but use `EntityBase` rather than `AggregateRoot` since they don't raise domain events.
 2. Contract stores `ProductCode` as a **plain string** column. The `ProductCode` value object from Domain.Common is designed for hydration by other SORs — the owning SOR stores the raw code and looks up the Product entity directly.
 3. Volume mapped as two columns: `MaxVolumeAmount` (decimal) and `MaxVolumeUnitOfMeasure` (string, stores `UnitOfMeasure.Code` only).
 4. No seed data in Fluent Migrator migrations.
