@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: midstreamhub-config
+  namespace: midstreamhub
+data:
+  SqlServer__Host: sqlserver.midstreamhub.svc.cluster.local
+  SqlServer__Port: "1433"
+  RabbitMQ__Host: rabbitmq.midstreamhub.svc.cluster.local
+  RabbitMQ__Port: "5672"

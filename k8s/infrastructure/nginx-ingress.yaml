@@ -1,0 +1,47 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: midstreamhub-ingress
+  namespace: midstreamhub
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /$1
+spec:
+  ingressClassName: nginx
+  rules:
+    - http:
+        paths:
+          - path: /api/contracts/(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: contracts-api
+                port:
+                  number: 5001
+          - path: /api/nominations/(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: nominations-api
+                port:
+                  number: 5002
+          - path: /api/movements/(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: movements-api
+                port:
+                  number: 5003
+          - path: /api/accounting/(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: accounting-api
+                port:
+                  number: 5004
+          - path: /(.*)
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: web-ui
+                port:
+                  number: 3000
