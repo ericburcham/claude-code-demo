@@ -437,5 +437,8 @@ dist/
 local-nuget/*.nupkg
 local-nuget/*.snupkg
 
+# VS Code
+.vscode/
+
 # Claude Code local settings
 .claude/settings.local.json
