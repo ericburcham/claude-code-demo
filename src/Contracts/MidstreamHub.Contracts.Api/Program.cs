@@ -9,7 +9,7 @@ using MidstreamHub.Infrastructure.Common;
 
 public class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var builder = WebApplication.CreateBuilder(args);
 
@@ -110,9 +110,16 @@ public class Program
             app.UseSwaggerUI();
         }
 
+        // Seed data
+        using (var scope = app.Services.CreateScope())
+        {
+            var seeder = scope.ServiceProvider.GetRequiredService<MidstreamHub.Contracts.Infrastructure.Persistence.ContractsDataSeeder>();
+            await seeder.SeedAsync();
+        }
+
         // Endpoints
         app.MapContractEndpoints();
 
-        app.Run();
+        await app.RunAsync();
     }
 }

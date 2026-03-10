@@ -35,5 +35,9 @@ public class ContractsInfrastructureModule : Module
         builder.RegisterType<ProductRepository>()
             .As<IProductRepository>()
             .InstancePerLifetimeScope();
+
+        builder.RegisterType<Persistence.ContractsDataSeeder>()
+            .AsSelf()
+            .InstancePerLifetimeScope();
     }
 }
