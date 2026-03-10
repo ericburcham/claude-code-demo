@@ -436,3 +436,6 @@ dist/
 # Local NuGet packages (keep the directory, ignore contents)
 local-nuget/*.nupkg
 local-nuget/*.snupkg
+
+# Claude Code local settings
+.claude/settings.local.json

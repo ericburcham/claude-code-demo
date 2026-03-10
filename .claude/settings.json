@@ -6,7 +6,7 @@
     },
     "post-file-save": {
       "pattern": "*.cs",
-      "command": "dotnet format src/MidstreamHub.slnx --include ${file} --verify-no-changes 2>&1 || dotnet format src/MidstreamHub.slnx --include ${file}",
+      "command": "dotnet format src/MidstreamHub.sln --include ${file} --verify-no-changes 2>&1 || dotnet format src/MidstreamHub.sln --include ${file}",
       "description": "Auto-format C# files on save per StyleCop rules"
     }
   }

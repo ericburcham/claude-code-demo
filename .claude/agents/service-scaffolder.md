@@ -19,8 +19,8 @@ for MidstreamHub. You receive a service name and aggregate root description.
 7. Create Migrations class library with initial migration
 8. Create Migrations.Runner console app
 9. Create Tests project with at least one unit test and one integration test
-10. Add all projects to MidstreamHub.slnx
+10. Add all projects to MidstreamHub.sln
 11. Add K8S manifests (service deployment + migration job)
 12. Add Tilt resources to Tiltfile
 13. Add nginx ingress route
-14. Verify: `dotnet build src/MidstreamHub.slnx`
+14. Verify: `dotnet build src/MidstreamHub.sln`
