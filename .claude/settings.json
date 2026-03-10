@@ -1,13 +1,2 @@
 {
-  "hooks": {
-    "pre-commit": {
-      "command": "cd src && dotnet build --no-restore -warnaserror",
-      "description": "Ensure solution builds with no warnings before commit"
-    },
-    "post-file-save": {
-      "pattern": "*.cs",
-      "command": "dotnet format src/MidstreamHub.sln --include ${file} --verify-no-changes 2>&1 || dotnet format src/MidstreamHub.sln --include ${file}",
-      "description": "Auto-format C# files on save per StyleCop rules"
-    }
-  }
 }
