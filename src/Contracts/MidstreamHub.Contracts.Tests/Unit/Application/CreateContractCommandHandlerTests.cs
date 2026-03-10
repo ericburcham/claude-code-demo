@@ -2,6 +2,7 @@ namespace MidstreamHub.Contracts.Tests.Unit.Application;
 
 using MidstreamHub.Contracts.Application.Commands.CreateContract;
 using MidstreamHub.Contracts.Domain.Entities;
+using MidstreamHub.Contracts.Domain.Enums;
 using MidstreamHub.Contracts.Domain.Repositories;
 using NUnit.Framework;
 
@@ -110,7 +111,7 @@ public class CreateContractCommandHandlerTests
         public Task<Contract?> GetByContractNumberAsync(string contractNumber, CancellationToken cancellationToken = default) =>
             Task.FromResult<Contract?>(null);
 
-        public Task<List<Contract>> GetListAsync(Domain.Enums.ContractStatus? status = null, CancellationToken cancellationToken = default) =>
+        public Task<List<Contract>> GetListAsync(ContractStatus? status = null, CancellationToken cancellationToken = default) =>
             Task.FromResult(new List<Contract>());
     }
 

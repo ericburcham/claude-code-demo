@@ -9,20 +9,6 @@ using NUnit.Framework;
 [Category("Unit")]
 public class ContractTests
 {
-    private static Contract CreateDraftContract()
-    {
-        var volume = new Volume(1000m, new UnitOfMeasure("bbl", "Barrels", 1.0m));
-        return new Contract(
-            Guid.NewGuid(),
-            "CTR-2025-001",
-            Guid.NewGuid(),
-            "C3",
-            ContractType.Supply,
-            new DateTime(2025, 1, 1),
-            new DateTime(2025, 12, 31),
-            volume);
-    }
-
     [Test]
     public void Constructor_SetsStatusToDraft()
     {
@@ -99,5 +85,19 @@ public class ContractTests
         var result = contract.IsEffective(new DateTime(2025, 6, 15));
 
         Assert.That(result, Is.False);
+    }
+
+    private static Contract CreateDraftContract()
+    {
+        var volume = new Volume(1000m, new UnitOfMeasure("bbl", "Barrels", 1.0m));
+        return new Contract(
+            Guid.NewGuid(),
+            "CTR-2025-001",
+            Guid.NewGuid(),
+            "C3",
+            ContractType.Supply,
+            new DateTime(2025, 1, 1),
+            new DateTime(2025, 12, 31),
+            volume);
     }
 }
