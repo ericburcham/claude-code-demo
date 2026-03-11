@@ -12,6 +12,7 @@
     <ProjectReference Include="..\MidstreamHub.Nominations.Domain\MidstreamHub.Nominations.Domain.csproj" />
     <ProjectReference Include="..\..\Shared\MidstreamHub.Infrastructure.Common\MidstreamHub.Infrastructure.Common.csproj" />
     <ProjectReference Include="..\..\Shared\MidstreamHub.Nominations.Messages\MidstreamHub.Nominations.Messages.csproj" />
+    <ProjectReference Include="..\..\Shared\MidstreamHub.Contracts.Messages\MidstreamHub.Contracts.Messages.csproj" />
   </ItemGroup>
 
 </Project>

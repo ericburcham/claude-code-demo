@@ -32,6 +32,7 @@
     <PackageVersion Include="NServiceBus.Extensions.Hosting" Version="3.0.1" />
     <PackageVersion Include="NServiceBus.RabbitMQ" Version="9.2.2" />
     <PackageVersion Include="NServiceBus.Persistence.Sql" Version="8.1.1" />
+    <PackageVersion Include="NServiceBus.Testing" Version="9.0.1" />
 
     <!-- Testing -->
     <PackageVersion Include="NUnit" Version="4.3.2" />

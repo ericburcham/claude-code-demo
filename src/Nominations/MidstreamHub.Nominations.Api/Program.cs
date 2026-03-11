@@ -56,6 +56,11 @@ public class Program
             persistence.ConnectionBuilder(() =>
                 new Microsoft.Data.SqlClient.SqlConnection(connectionString));
 
+            var routing = transport.Routing();
+            routing.RouteToEndpoint(typeof(MidstreamHub.Contracts.Messages.Commands.ScheduleMovement), "MidstreamHub.Movements");
+            routing.RouteToEndpoint(typeof(MidstreamHub.Contracts.Messages.Commands.ReconcileVolumes), "MidstreamHub.Accounting");
+            routing.RouteToEndpoint(typeof(MidstreamHub.Contracts.Messages.Commands.InitiateBalanceAdjustment), "MidstreamHub.Accounting");
+
             endpointConfiguration.EnableInstallers();
 
             return endpointConfiguration;
