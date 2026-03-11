@@ -11,7 +11,8 @@ public class NominationFulfillmentSaga :
     IHandleMessages<MovementScheduled>,
     IHandleMessages<MovementConfirmed>,
     IHandleMessages<VolumesReconciled>,
-    IHandleMessages<VarianceThresholdExceeded>
+    IHandleMessages<VarianceThresholdExceeded>,
+    IHandleMessages<BalanceAdjustmentCompleted>
 {
     private readonly ILogger<NominationFulfillmentSaga> _logger;
 
@@ -70,6 +71,12 @@ public class NominationFulfillmentSaga :
         return Task.CompletedTask;
     }
 
+    public Task Handle(BalanceAdjustmentCompleted message, IMessageHandlerContext context)
+    {
+        _logger.LogInformation("BalanceAdjustmentCompleted handler not yet implemented");
+        return Task.CompletedTask;
+    }
+
     protected override void ConfigureHowToFindSaga(SagaPropertyMapper<NominationFulfillmentSagaData> mapper)
     {
         mapper.MapSaga(saga => saga.NominationId)
@@ -77,6 +84,7 @@ public class NominationFulfillmentSaga :
             .ToMessage<MovementScheduled>(msg => msg.NominationId)
             .ToMessage<MovementConfirmed>(msg => msg.NominationId)
             .ToMessage<VolumesReconciled>(msg => msg.NominationId)
-            .ToMessage<VarianceThresholdExceeded>(msg => msg.NominationId);
+            .ToMessage<VarianceThresholdExceeded>(msg => msg.NominationId)
+            .ToMessage<BalanceAdjustmentCompleted>(msg => msg.NominationId);
     }
 }

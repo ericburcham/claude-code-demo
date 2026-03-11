@@ -1,11 +1,11 @@
 namespace MidstreamHub.Nominations.Application.Commands.CreateNomination;
 
 using MediatR;
+using MidstreamHub.Contracts.Messages.Events;
 using MidstreamHub.Domain.Common.ValueObjects;
 using MidstreamHub.Nominations.Application.Services;
 using MidstreamHub.Nominations.Domain.Entities;
 using MidstreamHub.Nominations.Domain.Repositories;
-using MidstreamHub.Nominations.Messages.Events;
 using NServiceBus;
 
 public class CreateNominationCommandHandler : IRequestHandler<CreateNominationCommand, Guid>
@@ -59,20 +59,17 @@ public class CreateNominationCommandHandler : IRequestHandler<CreateNominationCo
 
         await _nominationRepository.AddAsync(nomination, cancellationToken);
 
-        var nominationCreatedEvent = new NominationCreated
+        var nominationSubmittedEvent = new NominationSubmitted
         {
             NominationId = nomination.Id,
-            NominationNumber = nomination.NominationNumber,
             ContractId = contract.Id,
-            ContractNumber = contract.ContractNumber,
             ProductCode = request.ProductCode,
             NominatedVolume = request.NominatedVolume,
             UnitOfMeasure = request.UnitOfMeasure,
             NominationDate = nomination.NominationDate,
-            ScheduledDeliveryDate = request.ScheduledDeliveryDate,
         };
 
-        await _messageSession.Publish(nominationCreatedEvent, cancellationToken);
+        await _messageSession.Publish(nominationSubmittedEvent, cancellationToken);
 
         return nomination.Id;
     }
