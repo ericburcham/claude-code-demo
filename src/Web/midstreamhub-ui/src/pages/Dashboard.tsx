@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { contractsApi } from '../api/contractsApi';
 import { nominationsApi } from '../api/nominationsApi';
@@ -20,16 +20,24 @@ export default function Dashboard() {
   const [nominations, setNominations] = useState<NominationDto[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    Promise.all([
+  const loadData = useCallback(() => {
+    return Promise.all([
       contractsApi.getContracts().catch(() => []),
       nominationsApi.getNominations().catch(() => []),
     ]).then(([c, n]) => {
       setContracts(c);
       setNominations(n);
-      setLoading(false);
     });
   }, []);
+
+  useEffect(() => {
+    loadData().then(() => setLoading(false));
+  }, [loadData]);
+
+  useEffect(() => {
+    const interval = setInterval(loadData, 5000);
+    return () => clearInterval(interval);
+  }, [loadData]);
 
   const stages: PipelineStage[] = [
     { name: 'Contracts', path: '/contracts', count: contracts.length, icon: '◆', color: 'var(--blue-500)' },
