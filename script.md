@@ -81,37 +81,35 @@ claude-code-demo/
 │       └── ci.yml
 ├── .claude/
 │   ├── CLAUDE.md
-│   ├── settings.json            # hooks config
+│   ├── settings.json            # enabled plugins config
+│   ├── settings.local.json      # permitted tool commands (local)
 │   ├── skills/
 │   │   ├── clean-architecture.md
 │   │   ├── cqrs-mediatr.md
 │   │   ├── ddd-patterns.md
 │   │   ├── dependency-injection-autofac.md
-│   │   ├── enterprise-integration-patterns.md
 │   │   ├── k8s-manifests.md
-│   │   ├── microservices-design.md
 │   │   ├── nservicebus-sagas.md
-│   │   ├── solid-principles.md
-│   │   ├── tdd-nunit.md
-│   │   └── tilt-dev.md
+│   │   └── tdd-nunit.md
 │   └── agents/
 │       ├── service-scaffolder.md
 │       └── frontend-feature.md
+├── docker/
+│   └── certs/
+│       └── RootCert.pem             # Corporate proxy SSL root cert
 ├── k8s/
 │   ├── infrastructure/
+│   │   ├── configmap.yaml
+│   │   ├── namespace.yaml
 │   │   ├── sqlserver.yaml
 │   │   ├── rabbitmq.yaml
 │   │   └── nginx-ingress.yaml
 │   ├── migrations/
-│   │   ├── contracts-migration-job.yaml
-│   │   ├── nominations-migration-job.yaml
-│   │   ├── movements-migration-job.yaml
-│   │   └── accounting-migration-job.yaml
+│   │   ├── contracts-migrations.yaml
+│   │   └── nominations-migrations.yaml
 │   └── services/
 │       ├── contracts-api.yaml
 │       ├── nominations-api.yaml
-│       ├── movements-api.yaml
-│       ├── accounting-api.yaml
 │       └── web-ui.yaml
 ├── src/
 │   ├── MidstreamHub.sln
@@ -122,9 +120,10 @@ claude-code-demo/
 │   ├── nuget.config
 │   │
 │   ├── Shared/
-│   │   ├── MidstreamHub.Contracts/           # NuGet: message contracts
-│   │   ├── MidstreamHub.Domain.Common/       # NuGet: domain primitives
-│   │   └── MidstreamHub.Infrastructure.Common/ # NuGet: cross-cutting
+│   │   ├── MidstreamHub.Contracts.Messages/     # NuGet: NServiceBus message contracts
+│   │   ├── MidstreamHub.Nominations.Messages/   # NuGet: nomination-specific messages
+│   │   ├── MidstreamHub.Domain.Common/          # NuGet: domain primitives
+│   │   └── MidstreamHub.Infrastructure.Common/  # NuGet: cross-cutting
 │   │
 │   ├── Contracts/
 │   │   ├── MidstreamHub.Contracts.Api/       # Minimal API host
@@ -154,12 +153,21 @@ claude-code-demo/
 │       └── midstreamhub-ui/                  # Vite + React + TypeScript
 │
 ├── build/
-│   └── Build.cs                              # Nuke build
+│   ├── Build.cs                              # Nuke build
+│   ├── Configuration.cs
+│   ├── _build.csproj
+│   └── Directory.Build.props                 # Blocks parent inheritance
 │
 ├── local-nuget/                              # Local folder NuGet feed
+├── .nuke/                                    # Nuke build system config
 ├── Tiltfile
-├── Dockerfile.api                            # Multi-stage, shared across services
-└── Dockerfile.migrations                     # For migration runner jobs
+├── Dockerfile.api                            # Multi-stage, shared across .NET services
+├── Dockerfile.migrations                     # For migration runner jobs
+├── Dockerfile.web                            # Multi-stage for React frontend
+├── build.cmd                                 # Nuke build entry (Windows)
+├── build.ps1                                 # Nuke build entry (PowerShell)
+├── build.sh                                  # Nuke build entry (Unix)
+└── LICENSE
 ```
 
 ---
@@ -168,7 +176,7 @@ claude-code-demo/
 
 **PRE-BUILT (8 hours):** Prompts P01–P14
 - Repository structure, build, CI
-- CLAUDE.md, skills, hooks, agents
+- CLAUDE.md, skills, plugins, agents
 - All shared NuGet packages
 - Contracts service (full reference implementation)
 - Nominations service + NominationFulfillmentSaga (first step)
@@ -233,7 +241,6 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 - All code MUST pass StyleCop analysis using the ruleset at `src/StyleCopAnalyzers.ruleset`
 - Do NOT prefix local calls with `this.` (SX1101 enforced)
 - Private fields MUST start with underscore `_` (SX1309 enforced)
-- `public` members MUST come before `private` members (SA1202 enforced)
 - Using directives go INSIDE namespace declarations
 - Use `Directory.Build.props` for shared project properties
 - Use `Directory.Packages.props` for all package version management
@@ -243,7 +250,6 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 - All API endpoints return RFC 7807 ProblemDetails on error
 - All configuration via environment variables; local dev uses user-secrets
 - Connection strings use the key pattern: `ConnectionStrings__{ServiceName}`
-- EF Core value objects that have properties `.Ignore()`d need a private parameterless constructor for materialization
 
 ## NServiceBus Conventions
 
@@ -261,6 +267,51 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 - K8S manifests: `k8s/{infrastructure|migrations|services}/`
 - React app: `src/Web/midstreamhub-ui/`
 - Nuke build: `build/Build.cs`
+
+## Docker & Tilt Conventions
+
+- **Local NuGet feed**: `src/nuget.config` references `../local-nuget` (relative path). Inside Docker (`WORKDIR /src`), this resolves to `/local-nuget`. All Dockerfiles must `COPY local-nuget/ /local-nuget/` and Tilt `only` filters must include `"local-nuget"`.
+- **Corporate proxy SSL cert (.NET/Debian)**: Containers cannot reach nuget.org without the proxy root cert at `docker/certs/RootCert.pem`. .NET Dockerfiles (Debian-based) must COPY it to `/usr/local/share/ca-certificates/RootCert.crt` and run `update-ca-certificates` BEFORE any `dotnet restore`.
+- **Corporate proxy SSL cert (Node/Alpine)**: Alpine images do NOT ship `ca-certificates`, and `apk` cannot install it behind the proxy (chicken-and-egg). Instead, manually append the cert to Alpine's CA bundle and set `NODE_EXTRA_CA_CERTS`:
+  ```dockerfile
+  COPY docker/certs/RootCert.pem /usr/local/share/ca-certificates/RootCert.crt
+  RUN cp /usr/local/share/ca-certificates/RootCert.crt /etc/ssl/certs/RootCert.pem && \
+      cat /usr/local/share/ca-certificates/RootCert.crt >> /etc/ssl/certs/ca-certificates.crt
+  ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/RootCert.crt
+  ```
+- Tilt `only` filters must include `"docker/certs"` in ALL `docker_build` blocks (including web-ui).
+- **Database creation**: SQL Server does not auto-create the `MidstreamHub` database. Every migration K8S Job must include an `initContainers` entry using `mcr.microsoft.com/mssql-tools:latest` that waits for SQL Server readiness and runs `IF DB_ID('MidstreamHub') IS NULL CREATE DATABASE [MidstreamHub]`. See `k8s/migrations/contracts-migrations.yaml` as the reference template.
+- **Tiltfile ACTIVE_SERVICES**: Only add a service when ALL its required artifacts exist (k8s manifests, source projects, Dockerfiles). Missing files cause Tilt load errors.
+- **No `--no-restore`**: Do not use `--no-restore` on `dotnet publish` in Dockerfiles to avoid stale NuGet cache issues.
+- **Tilt port-forwards**: All .NET containers listen on port 8080 (`ASPNETCORE_URLS=http://+:8080`). Tilt `port_forwards` must map `hostPort:8080`, NOT `hostPort:hostPort`. Example: `port_forwards=["%d:8080" % port]`.
+
+## Nginx Reverse Proxy Conventions
+
+- **No trailing slashes** on `location` directives or `proxy_pass` URIs. Nginx auto-redirects requests missing a trailing slash with a 301 that exposes internal K8S hostnames via the `Location` header.
+- **Cache-control headers**: All API `location` blocks must include `add_header Cache-Control "no-cache, no-store, must-revalidate" always;` and `add_header Pragma "no-cache" always;` to prevent browsers from caching stale redirects.
+- When adding a new service route, add both an `upstream` block and a `location` block (without trailing slashes) with cache-control headers.
+
+## Vite / React Frontend Conventions
+
+- **Env var naming**: NEVER use `VITE_` prefix for server-side-only variables in `vite.config.ts`. Vite exposes `VITE_`-prefixed vars to client code via `import.meta.env`, which can leak internal hostnames to the browser. Use non-prefixed names (e.g., `API_PROXY_TARGET`) for server-only config.
+- **Proxy autoRewrite**: The Vite dev server proxy must include `autoRewrite: true` to rewrite `Location` headers in backend redirect responses, preventing internal K8S hostnames from leaking to the browser.
+- **Frontend-backend alignment**: Dropdown/select values in React components must exactly match backend enum values. Reference enums in `src/{Service}/MidstreamHub.{Service}.Domain/Enums/`.
+
+## OpenAPI Conventions
+
+- **Package versions**: Swashbuckle.AspNetCore **10.1.5+** and Microsoft.AspNetCore.OpenApi **10.0.4+** (required for .NET 10; older Swashbuckle versions silently fail)
+- **Registration**: Use parameterless `AddSwaggerGen()` — the `OpenApiInfo` type from Microsoft.OpenApi v1.x was removed in v2.x
+- **Route prefix**: OpenAPI docs are served at `/openapi` (not `/swagger`). Configure via:
+  ```csharp
+  app.UseSwagger(c => c.RouteTemplate = "openapi/{documentName}/openapi.json");
+  app.UseSwaggerUI(c =>
+  {
+      c.SwaggerEndpoint("v1/openapi.json", "Service Name");
+      c.RoutePrefix = "openapi";
+  });
+  ```
+- **Relative endpoints**: `SwaggerEndpoint` must use **relative** paths — absolute paths cause 404
+- **Always enabled**: No `IsDevelopment()` gate — public APIs should have public OpenAPI docs
 
 ## When Creating a New Service
 
@@ -294,7 +345,8 @@ The following skill files should be placed in `.claude/skills/`. They are create
 
 > **Note:** Only a subset of core skills are created manually. After P02, run the
 > `claude-automation-recommender` skill from the `claude-code-setup` plugin to
-> recommend additional skills based on the repository contents.
+> recommend additional skills based on the repository contents. This typically adds
+> `dependency-injection-autofac.md` and `k8s-manifests.md`.
 
 ### `.claude/skills/clean-architecture.md`
 
@@ -413,6 +465,11 @@ When creating or modifying service layers, follow this dependency rule:
 - Use records in C# for value objects
 - Value objects from OTHER SORs are hydrated via API calls, never DB joins
 - Cache hydrated value objects appropriately
+- Value objects used in EF Core entity configs (especially when some properties are `.Ignore()`d) need a **private parameterless constructor** for EF materialization. Place it AFTER the public constructor (StyleCop SA1202).
+  ```csharp
+  public MyValueObject(string a, string b) { A = a; B = b; }
+  private MyValueObject() { A = null!; B = null!; }
+  ```
 
 ## Entities
 - Have identity (Id property)
@@ -453,22 +510,23 @@ When creating or modifying service layers, follow this dependency rule:
 
 ---
 
-## Claude Code Hooks
+## Claude Code Settings
 
-Hooks configuration goes in `.claude/settings.json`. Created by Prompt P02.
+Plugin configuration goes in `.claude/settings.json`. Created/updated during Prompt P02.
 
 ```json
 {
-  "hooks": {
-    "pre-commit": {
-      "command": "cd src && dotnet build --no-restore -warnaserror",
-      "description": "Ensure solution builds with no warnings before commit"
-    },
-    "post-file-save": {
-      "pattern": "*.cs",
-      "command": "dotnet format src/MidstreamHub.sln --include ${file} --verify-no-changes 2>&1 || dotnet format src/MidstreamHub.sln --include ${file}",
-      "description": "Auto-format C# files on save per StyleCop rules"
-    }
+  "enabledPlugins": {
+    "frontend-design@claude-plugins-official": true,
+    "superpowers@claude-plugins-official": true,
+    "code-review@claude-plugins-official": true,
+    "feature-dev@claude-plugins-official": true,
+    "code-simplifier@claude-plugins-official": true,
+    "ralph-loop@claude-plugins-official": true,
+    "commit-commands@claude-plugins-official": true,
+    "claude-md-management@claude-plugins-official": true,
+    "serena@claude-plugins-official": true,
+    "csharp-lsp@claude-plugins-official": true
   }
 }
 ```
@@ -499,12 +557,12 @@ for MidstreamHub. You receive a service name and aggregate root description.
 5. Create the Infrastructure layer: EF Core DbContext, entity configs, repository impl, Autofac module
 6. Create the Api layer: Minimal API endpoints, Program.cs with NServiceBus + Autofac, Autofac root module
 7. Create Migrations class library with initial migration
-8. Create Migrations.Runner console app
+8. Create Migrations.Runner console app with custom `IVersionTableMetaData` (extend `DefaultVersionTableMetaData`, override `SchemaName` to the service's schema) registered via `.AddScoped<IVersionTableMetaData, ...>()`. See `ContractsVersionTableMetaData.cs` as reference.
 9. Create Tests project with at least one unit test and one integration test
 10. Add all projects to MidstreamHub.sln
 11. Add K8S manifests (service deployment + migration job)
 12. Add Tilt resources to Tiltfile
-13. Add nginx ingress route
+13. Add nginx ingress route (upstream + location blocks WITHOUT trailing slashes, with cache-control headers)
 14. Verify: `dotnet build src/MidstreamHub.sln`
 ```
 
@@ -529,6 +587,7 @@ React frontend.
 5. Add navigation link to the sidebar/header
 6. Follow existing page patterns for layout, error handling, loading states
 7. Use the project's established UI component library and styling approach
+8. **Verify enum alignment**: All dropdown/select values MUST exactly match backend enum values. Check `src/{Service}/MidstreamHub.{Service}.Domain/Enums/` for the authoritative values.
 ```
 
 ---
@@ -568,6 +627,7 @@ platform built as a distributed .NET 10 microservice system.
 5. Create src/Directory.Packages.props with ManagePackageVersionsCentrally=true
    and these initial package versions (use latest stable versions for .NET 10):
    - Autofac.Extensions.DependencyInjection
+   - MediatR.Extensions.Autofac.DependencyInjection
    - FluentMigrator
    - FluentMigrator.Runner
    - FluentMigrator.Runner.SqlServer
@@ -576,9 +636,12 @@ platform built as a distributed .NET 10 microservice system.
    - MediatR
    - Microsoft.EntityFrameworkCore
    - Microsoft.EntityFrameworkCore.SqlServer
+   - Microsoft.Data.SqlClient
    - NServiceBus
-   - NServiceBus.Transport.RabbitMQ
+   - NServiceBus.Extensions.Hosting
+   - NServiceBus.RabbitMQ
    - NServiceBus.Persistence.Sql
+   - NServiceBus.Testing
    - NUnit
    - NUnit3TestAdapter
    - Microsoft.NET.Test.Sdk
@@ -609,6 +672,7 @@ platform built as a distributed .NET 10 microservice system.
 
 10. Create the shared package directories:
     src/Shared/MidstreamHub.Contracts.Messages/
+    src/Shared/MidstreamHub.Nominations.Messages/
     src/Shared/MidstreamHub.Domain.Common/
     src/Shared/MidstreamHub.Infrastructure.Common/
 
@@ -621,15 +685,19 @@ platform built as a distributed .NET 10 microservice system.
 
 13. Create the build/ directory for Nuke.
 
-14. Commit with message: "chore: initialize solution structure and central package management"
+14. Create the docker/certs/ directory and place the corporate proxy root certificate
+    at `docker/certs/RootCert.pem`. This cert is required by all Dockerfiles to reach
+    nuget.org and npm behind the corporate proxy.
+
+15. Commit with message: "chore: initialize solution structure and central package management"
 ```
 
 ---
 
-### P02: CLAUDE.md, Skills, Hooks, and Agents
+### P02: CLAUDE.md, Skills, Plugins, and Agents
 
 **Estimated time:** 15–20 minutes
-**Visual checkpoint:** `.claude/` directory populated, hooks functional
+**Visual checkpoint:** `.claude/` directory populated, plugins enabled
 
 ```
 Set up Claude Code configuration for the MidstreamHub repository. Create all files
@@ -649,14 +717,14 @@ subsequent prompts.
    - ddd-patterns.md
    - tdd-nunit.md
 
-3. Create .claude/settings.json with the hooks configuration.
-   (Paste from the "Claude Code Hooks" section of this document.)
+3. Create .claude/settings.json with the enabled plugins configuration.
+   (Paste from the "Claude Code Settings" section of this document.)
 
 4. Create the agent definitions in .claude/agents/:
    - service-scaffolder.md
    - frontend-feature.md
 
-5. Commit with message: "chore: add Claude Code configuration, skills, hooks, and agents"
+5. Commit with message: "chore: add Claude Code configuration, skills, plugins, and agents"
 
 After this is committed, run the claude-automation-recommender from the
 claude-code-setup plugin to see if additional skills are recommended based on
@@ -709,7 +777,7 @@ development lifecycle and CI/CD pipeline.
 **Visual checkpoint:** Packages appear in `local-nuget/` after `nuke pack`
 
 ```
-Create the three shared NuGet packages for MidstreamHub. These define the contracts,
+Create the shared NuGet packages for MidstreamHub. These define the contracts,
 domain primitives, and infrastructure utilities shared across all microservices.
 
 ## Package 1: MidstreamHub.Contracts.Messages
@@ -766,11 +834,19 @@ Cross-cutting infrastructure:
 - HttpClientExtensions: typed methods for calling other SOR APIs to hydrate value objects
 - CorrelationIdDelegatingHandler: propagates correlation ID on outbound HTTP calls
 
-After creating all three packages:
+## Package 4: MidstreamHub.Nominations.Messages
+
+This package contains nomination-specific NServiceBus message contracts that are
+published by the Nominations service and consumed by other services.
+
+Create the project with namespace `MidstreamHub.Nominations.Messages`.
+Message types will be added as the Nominations service is built in P10.
+
+After creating all four packages:
 1. Add them to the solution file
 2. Run `nuke pack` to publish to local-nuget/
 3. Verify the .nupkg files exist in local-nuget/
-4. Commit with message: "feat: add shared NuGet packages (Contracts.Messages, Domain.Common, Infrastructure.Common)"
+4. Commit with message: "feat: add shared NuGet packages (Contracts.Messages, Nominations.Messages, Domain.Common, Infrastructure.Common)"
 ```
 
 ---
@@ -848,33 +924,46 @@ orchestrate all infrastructure, services, and the React frontend with live reloa
 
 2. For each .NET API service (contracts, nominations — and later movements, accounting):
    - Build the Docker image using Dockerfile.api with build arg SERVICE_NAME
+   - Include `"docker/certs"` and `"local-nuget"` in all `docker_build` `only` filters
    - Deploy using the K8S manifest from k8s/services/
    - Port-forward to the individual service port for direct debugging
    - Enable live_update for C# source changes
 
 3. For migration jobs:
    - Build using Dockerfile.migrations with build arg SERVICE_NAME
+   - Include `"docker/certs"` and `"local-nuget"` in all `docker_build` `only` filters
    - Run as K8S jobs from k8s/migrations/
    - Jobs should run after SQL Server is healthy
 
 4. For the React frontend:
-   - Build Docker image using a Dockerfile.web
+   - Build Docker image using Dockerfile.web
+   - Include `"docker/certs"` in the `docker_build` `only` filter
    - Deploy using k8s/services/web-ui.yaml
    - Port-forward :3000
    - Enable live_update for TypeScript/React source changes
 
-5. Create Dockerfile.api as a multi-stage build:
+5. Create Dockerfile.api as a multi-stage build (.NET SDK 10.0 / ASP.NET 10.0):
+   - Trust corporate proxy cert (`docker/certs/RootCert.pem`) via `update-ca-certificates` BEFORE `dotnet restore`
+   - Copy `local-nuget/` to `/local-nuget/` for local NuGet feed access
    - Stage 1: sdk image, copy sln + all csproj files, restore
    - Stage 2: copy source, build specific service project
-   - Stage 3: runtime image, copy published output
+   - Stage 3: runtime image, copy published output, listen on port 8080
    - Accept SERVICE_NAME build arg to select which Api project to build
+   - Do NOT use `--no-restore` on `dotnet publish`
 
-6. Create Dockerfile.migrations similarly for migration runners.
+6. Create Dockerfile.migrations similarly for migration runners (same cert + local-nuget setup).
 
-7. Create Dockerfile.web for the Vite React app:
-   - Stage 1: node image, install deps, build
-   - Stage 2: nginx image, serve static files
-   - For dev: use node image with `npm run dev -- --host 0.0.0.0`
+7. Create Dockerfile.web for the Vite React app (node:22-alpine base):
+   - Both build and dev stages must trust the corporate proxy cert BEFORE `npm ci`:
+     ```dockerfile
+     COPY docker/certs/RootCert.pem /usr/local/share/ca-certificates/RootCert.crt
+     RUN cp /usr/local/share/ca-certificates/RootCert.crt /etc/ssl/certs/RootCert.pem && \
+         cat /usr/local/share/ca-certificates/RootCert.crt >> /etc/ssl/certs/ca-certificates.crt
+     ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/RootCert.crt
+     ```
+   - Stage 1 (build): node image, trust cert, install deps, build
+   - Stage 2 (production): nginx:alpine, serve static files
+   - Stage 3 (dev): node image, trust cert, install deps, `npm run dev -- --host 0.0.0.0 --port 3000`
 
 8. Port mappings for Tilt (host:container):
    - SQL Server: 1433:1433
@@ -989,7 +1078,7 @@ and NGL products in a midstream oil & gas context.
   - SQL persistence (connection string from env var)
   - Enable installers for development
 - Configure Microsoft.Extensions.Logging with JSON console
-- Add Swagger/OpenAPI
+- Add OpenAPI docs at `/openapi` (use parameterless `AddSwaggerGen()`, configure `RoutePrefix = "openapi"`)
 - Map Minimal API endpoints
 - Global exception handler returning ProblemDetails
 
@@ -1058,7 +1147,7 @@ All migrations must implement both Up() and Down() methods.
 - Logs migration progress
 - Returns exit code 0 on success, 1 on failure
 
-## K8S Migration Job (k8s/migrations/contracts-migration-job.yaml)
+## K8S Migration Job (k8s/migrations/contracts-migrations.yaml)
 
 - Uses the migrations runner Docker image
 - Runs as a K8S Job with backoffLimit: 3
@@ -1359,7 +1448,9 @@ Define types matching the backend DTOs in src/types/:
 
 ## Dockerfile.web
 
-- Dev mode: node:22-alpine, npm install, npm run dev -- --host 0.0.0.0
+- Base: node:22-alpine (both build and dev stages)
+- Must trust corporate proxy cert before `npm ci` (Alpine manual cert approach — see CLAUDE.md)
+- Dev mode: `npm run dev -- --host 0.0.0.0 --port 3000`
 - The existing Tiltfile should pick this up
 
 ## K8S web-ui.yaml
@@ -1446,8 +1537,8 @@ Perform end-to-end verification of everything built so far. Fix any issues.
    - RabbitMQ starts, management UI accessible at localhost:15672
    - Contracts migration job runs successfully
    - Nominations migration job runs successfully
-   - Contracts API starts, Swagger at localhost:5001/swagger
-   - Nominations API starts, Swagger at localhost:5002/swagger
+   - Contracts API starts, OpenAPI docs at localhost:5001/openapi
+   - Nominations API starts, OpenAPI docs at localhost:5002/openapi
    - React UI loads at localhost:3000
 
 3. Test the business flow manually:
@@ -1591,7 +1682,7 @@ runner, K8S manifests, Tilt resources, and tests.
 **While Claude Code works, narrate:**
 - "Notice it's reading the CLAUDE.md for project standards."
 - "It's consulting the clean-architecture and ddd-patterns skills."
-- "The pre-commit hook will verify the build compiles with zero warnings."
+- "The CLAUDE.md and skills ensure code follows our architecture standards."
 - Point out the subagent delegation in the Claude Code output.
 
 **After completion, show:**
@@ -1649,7 +1740,7 @@ Now let's verify the full saga flow:
 
 **While Claude Code works, narrate:**
 - "The frontend-design skill ensures this doesn't look like a generic Bootstrap template."
-- "Notice the hooks firing — it's checking the build after changes."
+- "Notice how it follows the patterns from our skills and CLAUDE.md."
 
 **After completion, LIVE DEMO:**
 1. Open the React UI — show the new Movements page
@@ -1803,7 +1894,7 @@ use locally. Tests, package publishing, Docker builds."
 ### Timing buffer:
 
 If running ahead of schedule: show the RabbitMQ management UI in detail, explore
-the Swagger docs, or ask Claude Code to add a feature live (e.g., "add a volume
+the OpenAPI docs, or ask Claude Code to add a feature live (e.g., "add a volume
 unit conversion utility to Domain.Common").
 
 If running behind: skip the CI push (D05) and just show the full pipeline demo.
@@ -1818,13 +1909,20 @@ Use these minimum versions in Directory.Packages.props (verify latest stable at 
 | Package | Minimum Version |
 |---------|----------------|
 | Autofac.Extensions.DependencyInjection | 10.0.0 |
+| MediatR.Extensions.Autofac.DependencyInjection | 12.1.0 |
 | FluentMigrator | 6.2.0 |
 | FluentValidation | 11.11.0 |
-| MediatR | 12.4.0 |
-| Microsoft.EntityFrameworkCore.SqlServer | 10.0.0 |
-| NServiceBus | 9.2.0 |
-| NServiceBus.RabbitMQ | 9.1.0 |
-| NServiceBus.Persistence.Sql | 8.1.0 |
-| NUnit | 4.3.0 |
+| MediatR | 12.4.1 |
+| Microsoft.EntityFrameworkCore.SqlServer | 10.0.0-preview.2.25163.8 |
+| Microsoft.Data.SqlClient | 6.0.1 |
+| NServiceBus | 9.2.5 |
+| NServiceBus.Extensions.Hosting | 3.0.1 |
+| NServiceBus.RabbitMQ | 9.2.2 |
+| NServiceBus.Persistence.Sql | 8.1.1 |
+| NServiceBus.Testing | 9.0.1 |
+| NUnit | 4.3.2 |
 | Testcontainers | 4.3.0 |
 | StyleCop.Analyzers | 1.2.0-beta.556 |
+| Swashbuckle.AspNetCore | 10.1.5 |
+| Microsoft.AspNetCore.OpenApi | 10.0.4 |
+| Nuke.Common | 9.0.4 |
