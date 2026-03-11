@@ -13,7 +13,7 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│                        Nginx Ingress Controller                     │
+│                    Nginx Reverse Proxy (API Gateway)                  │
 │                    (routes /api/* to services)                       │
 ├────────────┬────────────┬────────────┬────────────┬─────────────────┤
 │  React UI  │ Contracts  │Nominations │ Movements  │  Accounting     │
@@ -231,6 +231,10 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 ## Coding Standards
 
 - All code MUST pass StyleCop analysis using the ruleset at `src/StyleCopAnalyzers.ruleset`
+- Do NOT prefix local calls with `this.` (SX1101 enforced)
+- Private fields MUST start with underscore `_` (SX1309 enforced)
+- `public` members MUST come before `private` members (SA1202 enforced)
+- Using directives go INSIDE namespace declarations
 - Use `Directory.Build.props` for shared project properties
 - Use `Directory.Packages.props` for all package version management
 - Autofac modules: one per CLEAN layer per service (e.g., `ContractsDomainModule`, `ContractsInfrastructureModule`)
@@ -239,6 +243,7 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 - All API endpoints return RFC 7807 ProblemDetails on error
 - All configuration via environment variables; local dev uses user-secrets
 - Connection strings use the key pattern: `ConnectionStrings__{ServiceName}`
+- EF Core value objects that have properties `.Ignore()`d need a private parameterless constructor for materialization
 
 ## NServiceBus Conventions
 
@@ -261,13 +266,17 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 
 1. Create all CLEAN layers (Api, Application, Domain, Infrastructure, Migrations, Migrations.Runner, Tests)
 2. Follow the Contracts service as the reference implementation
-3. Add K8S manifests to `k8s/services/` and `k8s/migrations/`
-4. Add Tilt resources to the Tiltfile
-5. Add projects to `MidstreamHub.sln`
-6. Register NServiceBus endpoint in the Api project
-7. Add API route prefix: `/api/{sor-name}/`
-8. Add nginx ingress route
-9. Run `nuke pack` to publish shared packages to local feed if contracts changed
+3. In the Migrations.Runner project, create a custom `IVersionTableMetaData` (extend `DefaultVersionTableMetaData`, override `SchemaName` to match the service's data schema) and register it with `.AddScoped<IVersionTableMetaData, ...>()` in Program.cs. This prevents VersionInfo table collisions in the shared database. See `ContractsVersionTableMetaData.cs` as the reference.
+4. Add K8S manifests to `k8s/services/` and `k8s/migrations/`
+   - Migration Job must include the `initContainers` wait-for-db pattern (see `contracts-migrations.yaml`)
+5. Add Tilt resources to the Tiltfile
+   - Include `"docker/certs"` and `"local-nuget"` in all `docker_build` `only` filters
+   - Only add to `ACTIVE_SERVICES` when all artifacts are in place
+6. Add projects to `MidstreamHub.sln`
+7. Register NServiceBus endpoint in the Api project
+8. Add API route prefix: `/api/{sor-name}/`
+9. Add nginx ingress route (upstream + location blocks WITHOUT trailing slashes, with cache-control headers)
+10. Run `nuke pack` to publish shared packages to local feed if contracts changed
 
 ## Testing Conventions
 
@@ -797,13 +806,18 @@ K8S cluster.
 - PersistentVolumeClaim for /var/lib/rabbitmq (1Gi)
 
 ### k8s/infrastructure/nginx-ingress.yaml
-- Use the standard nginx ingress controller
-- Configure an Ingress resource with these routes:
-  - /api/contracts/* → contracts-api service :5001
-  - /api/nominations/* → nominations-api service :5002
-  - /api/movements/* → movements-api service :5003
-  - /api/accounting/* → accounting-api service :5004
-  - /* → web-ui service :3000
+- Use a plain nginx:alpine container as a reverse proxy (NOT an Ingress Controller)
+- Mount a full `nginx.conf` via ConfigMap at `/etc/nginx/nginx.conf` (subPath mount)
+- Use `upstream` blocks for DNS-resilient backend resolution
+- Include a `/health` endpoint with liveness/readiness/startup probes
+- Only include upstreams for services that exist (contracts, nominations); add others when implemented
+- **NO trailing slashes** on `location` directives or `proxy_pass` URIs — nginx auto-redirects when trailing-slash locations receive requests without the slash, exposing internal K8S hostnames via 301 Location headers
+- Add `Cache-Control: no-cache, no-store, must-revalidate` and `Pragma: no-cache` headers to all API location blocks to prevent browsers from caching stale redirects
+- Routes:
+  - /api/contracts → contracts-api:5001
+  - /api/nominations → nominations-api:5002
+  - /health → returns 200 "healthy"
+  - / → returns 404 JSON error
 
 ### k8s/infrastructure/configmap.yaml
 - Shared ConfigMap for connection string templates:
@@ -862,21 +876,22 @@ orchestrate all infrastructure, services, and the React frontend with live reloa
    - Stage 2: nginx image, serve static files
    - For dev: use node image with `npm run dev -- --host 0.0.0.0`
 
-8. Port mappings for Tilt:
-   - SQL Server: 1433
-   - RabbitMQ AMQP: 5672
-   - RabbitMQ Management: 15672
-   - Contracts API: 5001
-   - Nominations API: 5002
-   - Movements API: 5003 (placeholder for demo phase)
-   - Accounting API: 5004 (placeholder for demo phase)
-   - Web UI: 3000
-   - Nginx Ingress: 8080
+8. Port mappings for Tilt (host:container):
+   - SQL Server: 1433:1433
+   - RabbitMQ AMQP: 5672:5672
+   - RabbitMQ Management: 15672:15672
+   - Contracts API: 5001:8080 (all .NET containers listen on 8080 via ASPNETCORE_URLS)
+   - Nominations API: 5002:8080
+   - Movements API: 5003:8080 (placeholder for demo phase)
+   - Accounting API: 5004:8080 (placeholder for demo phase)
+   - Web UI: 3000:3000
+   - Nginx Ingress: 8080:8080
 
 9. Add resource dependencies so that:
    - SQL Server starts first
    - Migration jobs wait for SQL Server
    - API services wait for migrations AND RabbitMQ
+   - Nginx Ingress waits for API services (contracts-api, nominations-api)
    - Web UI can start independently
 
 10. Add Tilt buttons/options for:
@@ -1275,7 +1290,10 @@ for UI decisions.
    in src/Web/
 2. Install dependencies: react-router-dom, axios (or fetch wrappers), and whatever
    UI component library the frontend-design skill recommends
-3. Configure vite.config.ts with API proxy to the nginx ingress at http://localhost:8080
+3. Configure vite.config.ts with API proxy:
+   - Target: `process.env.API_PROXY_TARGET || 'http://localhost:8080'` (env var for K8S, localhost fallback for local dev)
+   - Include `changeOrigin: true` and `autoRewrite: true` (rewrites redirect Location headers to prevent internal hostname leaks)
+   - IMPORTANT: Do NOT use `VITE_` prefix for the env var — Vite exposes `VITE_`-prefixed vars to client code
 
 ## Pages
 
@@ -1294,7 +1312,7 @@ for UI decisions.
 - "New Contract" button opening a form:
   - Counterparty dropdown (loaded from API)
   - Product dropdown (loaded from API)
-  - Contract type dropdown
+  - Contract type dropdown (must match backend enum: Supply, Transport, Exchange)
   - Date pickers for effective/expiration
   - Max volume input with UOM display
 - Contract detail view showing all fields
@@ -1343,6 +1361,10 @@ Define types matching the backend DTOs in src/types/:
 
 - Dev mode: node:22-alpine, npm install, npm run dev -- --host 0.0.0.0
 - The existing Tiltfile should pick this up
+
+## K8S web-ui.yaml
+
+- Must include `env` with `API_PROXY_TARGET=http://nginx-ingress:8080` so the Vite dev server inside K8S proxies API requests to the nginx reverse proxy via cluster DNS
 
 ## Tests
 

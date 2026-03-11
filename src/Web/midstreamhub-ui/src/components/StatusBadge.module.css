@@ -1,0 +1,62 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: '';
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+.gray {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+}
+.gray::before { background: #94a3b8; }
+
+.green {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34d399;
+}
+.green::before { background: #10b981; }
+
+.amber {
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+}
+.amber::before { background: #f59e0b; }
+
+.red {
+  background: rgba(224, 62, 45, 0.12);
+  color: #f87171;
+}
+.red::before { background: #e03e2d; }
+
+.blue {
+  background: rgba(20, 111, 248, 0.12);
+  color: #3d8bfa;
+}
+.blue::before { background: #146FF8; }
+
+.purple {
+  background: rgba(139, 92, 246, 0.12);
+  color: #a78bfa;
+}
+.purple::before { background: #8b5cf6; }
+
+.orange {
+  background: rgba(249, 115, 22, 0.12);
+  color: #fb923c;
+}
+.orange::before { background: #f97316; }

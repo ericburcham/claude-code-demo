@@ -50,8 +50,13 @@ k8s_resource(
     labels=["infrastructure"],
 )
 
-# Nginx Ingress and ConfigMap are non-workload resources;
-# Tilt tracks them automatically via k8s_yaml above.
+# Nginx reverse proxy (unified API gateway)
+k8s_resource(
+    "nginx-ingress",
+    port_forwards=["8080:8080"],
+    resource_deps=["contracts-api", "nominations-api"],
+    labels=["infrastructure"],
+)
 
 # ============================================================================
 # Migration Jobs
@@ -124,38 +129,38 @@ for svc in ACTIVE_SERVICES:
 
     k8s_resource(
         "%s-api" % svc,
-        port_forwards=["%d:%d" % (port, port)],
+        port_forwards=["%d:8080" % port],
         resource_deps=["%s-migrations" % svc, "rabbitmq"],
         labels=["services"],
     )
 
 # ============================================================================
-# React Frontend (uncomment when web-ui is implemented)
+# React Frontend
 # ============================================================================
 
-# docker_build(
-#     "midstreamhub/web-ui",
-#     context=".",
-#     dockerfile="Dockerfile.web",
-#     target="dev",
-#     only=[
-#         "src/Web/midstreamhub-ui",
-#     ],
-#     live_update=[
-#         fall_back_on(["src/Web/midstreamhub-ui/package.json", "src/Web/midstreamhub-ui/package-lock.json"]),
-#         sync("src/Web/midstreamhub-ui/src", "/app/src"),
-#         sync("src/Web/midstreamhub-ui/public", "/app/public"),
-#         sync("src/Web/midstreamhub-ui/index.html", "/app/index.html"),
-#     ],
-# )
-#
-# k8s_yaml("k8s/services/web-ui.yaml")
-#
-# k8s_resource(
-#     "web-ui",
-#     port_forwards=["3000:3000"],
-#     labels=["frontend"],
-# )
+docker_build(
+    "midstreamhub/web-ui",
+    context=".",
+    dockerfile="Dockerfile.web",
+    target="dev",
+    only=[
+        "src/Web/midstreamhub-ui",
+    ],
+    live_update=[
+        fall_back_on(["src/Web/midstreamhub-ui/package.json", "src/Web/midstreamhub-ui/package-lock.json"]),
+        sync("src/Web/midstreamhub-ui/src", "/app/src"),
+        sync("src/Web/midstreamhub-ui/public", "/app/public"),
+        sync("src/Web/midstreamhub-ui/index.html", "/app/index.html"),
+    ],
+)
+
+k8s_yaml("k8s/services/web-ui.yaml")
+
+k8s_resource(
+    "web-ui",
+    port_forwards=["3000:3000"],
+    labels=["frontend"],
+)
 
 # ============================================================================
 # Tilt Buttons

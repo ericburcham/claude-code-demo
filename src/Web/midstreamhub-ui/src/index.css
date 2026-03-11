@@ -1,0 +1,113 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+
+:root {
+  /* Enterprise Products brand palette */
+  --navy-900: #000d2b;
+  --navy-800: #001648;
+  --navy-700: #0a1e3d;
+  --navy-600: #122a52;
+  --navy-500: #1a3668;
+
+  /* Primary accent — Enterprise blue */
+  --blue-500: #146FF8;
+  --blue-400: #3d8bfa;
+  --blue-300: #6ba7fc;
+  --blue-600: #0f5ad4;
+
+  /* Status colors */
+  --green-500: #10b981;
+  --green-400: #34d399;
+  --amber-500: #f59e0b;
+  --amber-400: #fbbf24;
+  --red-500: #e03e2d;
+  --red-400: #f87171;
+  --purple-500: #8b5cf6;
+  --purple-400: #a78bfa;
+  --orange-500: #f97316;
+
+  /* Text */
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Surface */
+  --surface-base: var(--navy-900);
+  --surface-card: var(--navy-800);
+  --surface-elevated: var(--navy-700);
+  --surface-hover: var(--navy-600);
+  --border-color: rgba(20, 111, 248, 0.15);
+  --border-subtle: rgba(148, 163, 184, 0.1);
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--border-subtle);
+  --shadow-elevated: 0 4px 16px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-color);
+
+  /* Layout */
+  --sidebar-width: 240px;
+  --header-height: 56px;
+
+  font-family: 'DM Sans', system-ui, sans-serif;
+  color: var(--text-primary);
+  background-color: var(--surface-base);
+  color-scheme: dark;
+
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  width: 100%;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--navy-900);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--navy-600);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--navy-500);
+}
+
+/* Subtle grid background texture */
+body {
+  background-image:
+    linear-gradient(rgba(20, 111, 248, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(20, 111, 248, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Outfit', system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+a {
+  color: var(--blue-400);
+  text-decoration: none;
+}
+
+button {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  cursor: pointer;
+}
+
+input, select, textarea {
+  font-family: 'DM Sans', system-ui, sans-serif;
+}

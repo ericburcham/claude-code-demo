@@ -9,6 +9,13 @@ public class ProductCode : ValueObject
         DefaultUnitOfMeasure = defaultUnitOfMeasure;
     }
 
+    private ProductCode()
+    {
+        Code = null!;
+        Name = null!;
+        DefaultUnitOfMeasure = null!;
+    }
+
     public string Code { get; }
 
     public string Name { get; }

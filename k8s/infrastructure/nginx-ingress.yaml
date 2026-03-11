@@ -1,47 +1,116 @@
-apiVersion: networking.k8s.io/v1
-kind: Ingress
+apiVersion: v1
+kind: ConfigMap
 metadata:
-  name: midstreamhub-ingress
+  name: nginx-config
   namespace: midstreamhub
-  annotations:
-    nginx.ingress.kubernetes.io/rewrite-target: /$1
+data:
+  nginx.conf: |
+    events {
+      worker_connections 1024;
+    }
+    http {
+      upstream contracts_api {
+        server contracts-api:5001;
+      }
+      upstream nominations_api {
+        server nominations-api:5002;
+      }
+
+      server {
+        listen 8080;
+
+        location /health {
+          return 200 "healthy\n";
+          add_header Content-Type text/plain;
+        }
+
+        location /api/contracts {
+          proxy_pass http://contracts_api/api/contracts;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+          add_header Pragma "no-cache" always;
+        }
+
+        location /api/nominations {
+          proxy_pass http://nominations_api/api/nominations;
+          proxy_set_header Host $host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+          add_header Pragma "no-cache" always;
+        }
+
+        location / {
+          return 404 '{"error": "Not Found"}';
+          add_header Content-Type application/json;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-ingress
+  namespace: midstreamhub
 spec:
-  ingressClassName: nginx
-  rules:
-    - http:
-        paths:
-          - path: /api/contracts/(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: contracts-api
-                port:
-                  number: 5001
-          - path: /api/nominations/(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: nominations-api
-                port:
-                  number: 5002
-          - path: /api/movements/(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: movements-api
-                port:
-                  number: 5003
-          - path: /api/accounting/(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: accounting-api
-                port:
-                  number: 5004
-          - path: /(.*)
-            pathType: ImplementationSpecific
-            backend:
-              service:
-                name: web-ui
-                port:
-                  number: 3000
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nginx-ingress
+  template:
+    metadata:
+      labels:
+        app: nginx-ingress
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          ports:
+            - containerPort: 8080
+          volumeMounts:
+            - name: nginx-config
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            failureThreshold: 30
+            periodSeconds: 2
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "50m"
+            limits:
+              memory: "64Mi"
+              cpu: "100m"
+      volumes:
+        - name: nginx-config
+          configMap:
+            name: nginx-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-ingress
+  namespace: midstreamhub
+spec:
+  selector:
+    app: nginx-ingress
+  ports:
+    - port: 8080
+      targetPort: 8080
