@@ -101,7 +101,7 @@ public class ContractsDataSeeder
 
     private async Task SeedSampleContractAsync(Dictionary<string, Counterparty> counterparties, DateTime now)
     {
-        const string contractNumber = "CTR-2025-001";
+        const string contractNumber = "CNT-2026-001";
 
         var exists = await _dbContext.Contracts.AnyAsync(c => c.ContractNumber == contractNumber);
         if (exists)
@@ -123,8 +123,8 @@ public class ContractsDataSeeder
             acme.Id,
             "C3",
             ContractType.Supply,
-            new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            new DateTime(2025, 12, 31, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc),
             maxVolume)
         {
             CreatedAt = now,

@@ -162,7 +162,7 @@ export default function Contracts() {
                     required
                     value={form.contractNumber}
                     onChange={e => setForm(f => ({ ...f, contractNumber: e.target.value }))}
-                    placeholder="e.g. CNT-2026-001"
+                    placeholder="e.g. CNT-2026-002"
                   />
                 </div>
                 <div className={styles.formGroup}>
