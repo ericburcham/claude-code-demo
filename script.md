@@ -199,7 +199,7 @@ claude-code-demo/
 
 The following content should be placed at `.claude/CLAUDE.md` in the repository root. It is referenced by Prompt P02.
 
-```markdown
+````markdown
 # MidstreamHub — Claude Code Instructions
 
 ## Project Overview
@@ -335,7 +335,7 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 - Integration tests: use TestContainers for SQL Server and RabbitMQ
 - Fluent Migrator migrations: tested by applying to a TestContainers SQL Server instance
 - Test project per SOR: `MidstreamHub.{SorName}.Tests`
-```
+````
 
 ---
 
@@ -452,7 +452,7 @@ When creating or modifying service layers, follow this dependency rule:
 
 ### `.claude/skills/ddd-patterns.md`
 
-```markdown
+````markdown
 # DDD Patterns Skill
 
 ## Aggregate Root
@@ -481,7 +481,7 @@ When creating or modifying service layers, follow this dependency rule:
 - Repository interface in Domain layer
 - Repository implementation in Infrastructure layer
 - No generic repository — explicit methods per use case
-```
+````
 
 ### `.claude/skills/tdd-nunit.md`
 
@@ -914,7 +914,7 @@ Commit with message: "infra: add K8S manifests for SQL Server, RabbitMQ, and ngi
 **Estimated time:** 20–30 minutes
 **Visual checkpoint:** `tilt up` launches infrastructure, dashboard shows resources
 
-```
+````
 Create a Tiltfile for local development of MidstreamHub. The Tiltfile should
 orchestrate all infrastructure, services, and the React frontend with live reload.
 
@@ -988,7 +988,7 @@ orchestrate all infrastructure, services, and the React frontend with live reloa
     - Re-running migrations
 
 Commit with message: "infra: add Tiltfile with Dockerfiles for local K8S development"
-```
+````
 
 ---
 
