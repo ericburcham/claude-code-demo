@@ -4,6 +4,13 @@
 # Stage 1: Build
 FROM node:22-alpine AS build
 WORKDIR /app
+
+# Trust corporate proxy root certificate
+COPY docker/certs/RootCert.pem /usr/local/share/ca-certificates/RootCert.crt
+RUN cp /usr/local/share/ca-certificates/RootCert.crt /etc/ssl/certs/RootCert.pem && \
+    cat /usr/local/share/ca-certificates/RootCert.crt >> /etc/ssl/certs/ca-certificates.crt
+ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/RootCert.crt
+
 COPY src/Web/midstreamhub-ui/package*.json ./
 RUN npm ci
 COPY src/Web/midstreamhub-ui/ .
@@ -18,6 +25,13 @@ EXPOSE 80
 # Dev stage — Vite dev server with HMR
 FROM node:22-alpine AS dev
 WORKDIR /app
+
+# Trust corporate proxy root certificate
+COPY docker/certs/RootCert.pem /usr/local/share/ca-certificates/RootCert.crt
+RUN cp /usr/local/share/ca-certificates/RootCert.crt /etc/ssl/certs/RootCert.pem && \
+    cat /usr/local/share/ca-certificates/RootCert.crt >> /etc/ssl/certs/ca-certificates.crt
+ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/RootCert.crt
+
 COPY src/Web/midstreamhub-ui/package*.json ./
 RUN npm ci
 COPY src/Web/midstreamhub-ui/ .
