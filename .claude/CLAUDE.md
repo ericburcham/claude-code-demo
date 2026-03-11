@@ -78,16 +78,17 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 
 1. Create all CLEAN layers (Api, Application, Domain, Infrastructure, Migrations, Migrations.Runner, Tests)
 2. Follow the Contracts service as the reference implementation
-3. Add K8S manifests to `k8s/services/` and `k8s/migrations/`
+3. In the Migrations.Runner project, create a custom `IVersionTableMetaData` (extend `DefaultVersionTableMetaData`, override `SchemaName` to match the service's data schema) and register it with `.AddScoped<IVersionTableMetaData, ...>()` in Program.cs. This prevents VersionInfo table collisions in the shared database. See `ContractsVersionTableMetaData.cs` as the reference.
+4. Add K8S manifests to `k8s/services/` and `k8s/migrations/`
    - Migration Job must include the `initContainers` wait-for-db pattern (see `contracts-migrations.yaml`)
-4. Add Tilt resources to the Tiltfile
+5. Add Tilt resources to the Tiltfile
    - Include `"docker/certs"` and `"local-nuget"` in all `docker_build` `only` filters
    - Only add to `ACTIVE_SERVICES` when all artifacts are in place
-5. Add projects to `MidstreamHub.sln`
-6. Register NServiceBus endpoint in the Api project
-7. Add API route prefix: `/api/{sor-name}/`
-8. Add nginx ingress route
-9. Run `nuke pack` to publish shared packages to local feed if contracts changed
+6. Add projects to `MidstreamHub.sln`
+7. Register NServiceBus endpoint in the Api project
+8. Add API route prefix: `/api/{sor-name}/`
+9. Add nginx ingress route
+10. Run `nuke pack` to publish shared packages to local feed if contracts changed
 
 ## Testing Conventions
 

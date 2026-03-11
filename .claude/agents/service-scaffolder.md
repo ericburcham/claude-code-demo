@@ -17,7 +17,7 @@ for MidstreamHub. You receive a service name and aggregate root description.
 5. Create the Infrastructure layer: EF Core DbContext, entity configs, repository impl, Autofac module
 6. Create the Api layer: Minimal API endpoints, Program.cs with NServiceBus + Autofac, Autofac root module
 7. Create Migrations class library with initial migration
-8. Create Migrations.Runner console app
+8. Create Migrations.Runner console app with custom `IVersionTableMetaData` (extend `DefaultVersionTableMetaData`, override `SchemaName` to the service's schema) registered via `.AddScoped<IVersionTableMetaData, ...>()`. See `ContractsVersionTableMetaData.cs` as reference.
 9. Create Tests project with at least one unit test and one integration test
 10. Add all projects to MidstreamHub.sln
 11. Add K8S manifests (service deployment + migration job)

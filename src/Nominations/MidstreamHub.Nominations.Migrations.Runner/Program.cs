@@ -1,6 +1,7 @@
 namespace MidstreamHub.Nominations.Migrations.Runner;
 
 using FluentMigrator.Runner;
+using FluentMigrator.Runner.VersionTableInfo;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -22,6 +23,7 @@ public class Program
                     .WithGlobalConnectionString(connectionString)
                     .ScanIn(typeof(Migrations.M0001_CreateNominationsSchema).Assembly).For.Migrations())
                 .AddLogging(lb => lb.AddFluentMigratorConsole())
+                .AddScoped<IVersionTableMetaData, NominationsVersionTableMetaData>()
                 .BuildServiceProvider(false);
 
             using var scope = serviceProvider.CreateScope();
