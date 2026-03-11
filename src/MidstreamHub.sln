@@ -63,6 +63,23 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MidstreamHub.Movements.Migr
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MidstreamHub.Movements.Tests", "Movements\MidstreamHub.Movements.Tests\MidstreamHub.Movements.Tests.csproj", "{4659C078-7BF3-4840-897C-1FC0E6C99FB1}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "_Directory.Build", "_Directory.Build", "{19FEF97B-5592-457A-B641-9CC88AF3E259}"
+	ProjectSection(SolutionItems) = preProject
+		Directory.Build.props = Directory.Build.props
+		Directory.Packages.props = Directory.Packages.props
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "_Nuget", "_Nuget", "{5B88C362-84F9-4FC4-AEE1-EC00B40E6D62}"
+	ProjectSection(SolutionItems) = preProject
+		nuget.config = nuget.config
+	EndProjectSection
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "_StyleCop", "_StyleCop", "{ABF4E5C3-31E5-4DA8-81B1-C09E7DBAAD0C}"
+	ProjectSection(SolutionItems) = preProject
+		stylecop.json = stylecop.json
+		StyleCopAnalyzers.ruleset = StyleCopAnalyzers.ruleset
+	EndProjectSection
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
