@@ -50,8 +50,13 @@ k8s_resource(
     labels=["infrastructure"],
 )
 
-# Nginx Ingress and ConfigMap are non-workload resources;
-# Tilt tracks them automatically via k8s_yaml above.
+# Nginx reverse proxy (unified API gateway)
+k8s_resource(
+    "nginx-ingress",
+    port_forwards=["8080:8080"],
+    resource_deps=["contracts-api", "nominations-api"],
+    labels=["infrastructure"],
+)
 
 # ============================================================================
 # Migration Jobs

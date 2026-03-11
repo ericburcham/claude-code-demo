@@ -797,13 +797,16 @@ K8S cluster.
 - PersistentVolumeClaim for /var/lib/rabbitmq (1Gi)
 
 ### k8s/infrastructure/nginx-ingress.yaml
-- Use the standard nginx ingress controller
-- Configure an Ingress resource with these routes:
-  - /api/contracts/* → contracts-api service :5001
-  - /api/nominations/* → nominations-api service :5002
-  - /api/movements/* → movements-api service :5003
-  - /api/accounting/* → accounting-api service :5004
-  - /* → web-ui service :3000
+- Use a plain nginx:alpine container as a reverse proxy (NOT an Ingress Controller)
+- Mount a full `nginx.conf` via ConfigMap at `/etc/nginx/nginx.conf` (subPath mount)
+- Use `upstream` blocks for DNS-resilient backend resolution
+- Include a `/health` endpoint with liveness/readiness/startup probes
+- Only include upstreams for services that exist (contracts, nominations); add others when implemented
+- Routes:
+  - /api/contracts/* → contracts-api:5001
+  - /api/nominations/* → nominations-api:5002
+  - /health → returns 200 "healthy"
+  - /* → returns 404 JSON error
 
 ### k8s/infrastructure/configmap.yaml
 - Shared ConfigMap for connection string templates:
@@ -877,6 +880,7 @@ orchestrate all infrastructure, services, and the React frontend with live reloa
    - SQL Server starts first
    - Migration jobs wait for SQL Server
    - API services wait for migrations AND RabbitMQ
+   - Nginx Ingress waits for API services (contracts-api, nominations-api)
    - Web UI can start independently
 
 10. Add Tilt buttons/options for:
