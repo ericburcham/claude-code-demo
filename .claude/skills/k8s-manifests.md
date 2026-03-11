@@ -77,19 +77,28 @@ spec:
                 name: midstreamhub-secrets
 ```
 
-## Ingress Routing
+## Nginx Reverse Proxy Routing
 
-Each service gets a route in the nginx ingress:
+The nginx-ingress is a plain nginx:alpine reverse proxy (NOT a K8S Ingress Controller).
+Each service gets an `upstream` block and a `location` block in the nginx ConfigMap:
 
-```yaml
-- path: /api/{service-name}(/|$)(.*)
-  pathType: ImplementationSpecific
-  backend:
-    service:
-      name: {service-name}-api
-      port:
-        number: {port}
+```nginx
+upstream {service}_api {
+    server {service-name}-api:{port};
+}
+
+location /api/{service-name} {
+    proxy_pass http://{service}_api/api/{service-name};
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    add_header Cache-Control "no-cache, no-store, must-revalidate" always;
+    add_header Pragma "no-cache" always;
+}
 ```
+
+**CRITICAL**: NO trailing slashes on `location` or `proxy_pass` — nginx auto-redirects
+trailing-slash locations with 301s that expose internal K8S hostnames.
 
 ## Port Assignments
 

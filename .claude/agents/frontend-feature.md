@@ -16,3 +16,4 @@ React frontend.
 5. Add navigation link to the sidebar/header
 6. Follow existing page patterns for layout, error handling, loading states
 7. Use the project's established UI component library and styling approach
+8. **Verify enum alignment**: All dropdown/select values MUST exactly match backend enum values. Check `src/{Service}/MidstreamHub.{Service}.Domain/Enums/` for the authoritative values.

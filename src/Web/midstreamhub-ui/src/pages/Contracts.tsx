@@ -173,10 +173,9 @@ export default function Contracts() {
                     onChange={e => setForm(f => ({ ...f, contractType: e.target.value }))}
                   >
                     <option value="">Select type...</option>
-                    <option value="Purchase">Purchase</option>
-                    <option value="Sale">Sale</option>
-                    <option value="Transportation">Transportation</option>
-                    <option value="Processing">Processing</option>
+                    <option value="Supply">Supply</option>
+                    <option value="Transport">Transport</option>
+                    <option value="Exchange">Exchange</option>
                   </select>
                 </div>
                 <div className={styles.formGroup}>

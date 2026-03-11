@@ -22,5 +22,5 @@ for MidstreamHub. You receive a service name and aggregate root description.
 10. Add all projects to MidstreamHub.sln
 11. Add K8S manifests (service deployment + migration job)
 12. Add Tilt resources to Tiltfile
-13. Add nginx ingress route
+13. Add nginx ingress route (upstream + location blocks WITHOUT trailing slashes, with cache-control headers)
 14. Verify: `dotnet build src/MidstreamHub.sln`
