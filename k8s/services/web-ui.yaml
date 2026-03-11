@@ -18,6 +18,9 @@ spec:
           image: midstreamhub/web-ui
           ports:
             - containerPort: 3000
+          env:
+            - name: VITE_API_TARGET
+              value: "http://nginx-ingress:8080"
           resources:
             requests:
               memory: "128Mi"

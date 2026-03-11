@@ -129,7 +129,7 @@ for svc in ACTIVE_SERVICES:
 
     k8s_resource(
         "%s-api" % svc,
-        port_forwards=["%d:%d" % (port, port)],
+        port_forwards=["%d:8080" % port],
         resource_deps=["%s-migrations" % svc, "rabbitmq"],
         labels=["services"],
     )
