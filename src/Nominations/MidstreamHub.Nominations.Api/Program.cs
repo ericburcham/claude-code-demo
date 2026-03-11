@@ -106,9 +106,13 @@ public class Program
             });
         });
 
-        // Swagger / OpenAPI
-        app.UseSwagger();
-        app.UseSwaggerUI();
+        // OpenAPI
+        app.UseSwagger(c => c.RouteTemplate = "openapi/{documentName}/openapi.json");
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("v1/openapi.json", "MidstreamHub Nominations API");
+            c.RoutePrefix = "openapi";
+        });
 
         // Endpoints
         app.MapNominationEndpoints();

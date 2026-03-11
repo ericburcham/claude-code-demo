@@ -98,9 +98,13 @@ public class Program
             });
         });
 
-        // Swagger / OpenAPI
-        app.UseSwagger();
-        app.UseSwaggerUI();
+        // OpenAPI
+        app.UseSwagger(c => c.RouteTemplate = "openapi/{documentName}/openapi.json");
+        app.UseSwaggerUI(c =>
+        {
+            c.SwaggerEndpoint("v1/openapi.json", "MidstreamHub Contracts API");
+            c.RoutePrefix = "openapi";
+        });
 
         // Seed data
         using (var scope = app.Services.CreateScope())
