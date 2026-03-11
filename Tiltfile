@@ -130,32 +130,32 @@ for svc in ACTIVE_SERVICES:
     )
 
 # ============================================================================
-# React Frontend (uncomment when web-ui is implemented)
+# React Frontend
 # ============================================================================
 
-# docker_build(
-#     "midstreamhub/web-ui",
-#     context=".",
-#     dockerfile="Dockerfile.web",
-#     target="dev",
-#     only=[
-#         "src/Web/midstreamhub-ui",
-#     ],
-#     live_update=[
-#         fall_back_on(["src/Web/midstreamhub-ui/package.json", "src/Web/midstreamhub-ui/package-lock.json"]),
-#         sync("src/Web/midstreamhub-ui/src", "/app/src"),
-#         sync("src/Web/midstreamhub-ui/public", "/app/public"),
-#         sync("src/Web/midstreamhub-ui/index.html", "/app/index.html"),
-#     ],
-# )
-#
-# k8s_yaml("k8s/services/web-ui.yaml")
-#
-# k8s_resource(
-#     "web-ui",
-#     port_forwards=["3000:3000"],
-#     labels=["frontend"],
-# )
+docker_build(
+    "midstreamhub/web-ui",
+    context=".",
+    dockerfile="Dockerfile.web",
+    target="dev",
+    only=[
+        "src/Web/midstreamhub-ui",
+    ],
+    live_update=[
+        fall_back_on(["src/Web/midstreamhub-ui/package.json", "src/Web/midstreamhub-ui/package-lock.json"]),
+        sync("src/Web/midstreamhub-ui/src", "/app/src"),
+        sync("src/Web/midstreamhub-ui/public", "/app/public"),
+        sync("src/Web/midstreamhub-ui/index.html", "/app/index.html"),
+    ],
+)
+
+k8s_yaml("k8s/services/web-ui.yaml")
+
+k8s_resource(
+    "web-ui",
+    port_forwards=["3000:3000"],
+    labels=["frontend"],
+)
 
 # ============================================================================
 # Tilt Buttons
