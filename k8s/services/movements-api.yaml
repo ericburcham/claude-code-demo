@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movements-api
+  namespace: midstreamhub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: movements-api
+  template:
+    metadata:
+      labels:
+        app: movements-api
+    spec:
+      containers:
+        - name: movements-api
+          image: midstreamhub/movements-api
+          command: ["dotnet", "MidstreamHub.Movements.Api.dll"]
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ConnectionStrings__Movements
+              value: "Server=$(SqlServer__Host),$(SqlServer__Port);Database=MidstreamHub;User Id=sa;Password=MidstreamHub_Dev123!;TrustServerCertificate=true"
+            - name: ContractsApi__BaseUrl
+              value: "http://contracts-api:5001"
+          envFrom:
+            - configMapRef:
+                name: midstreamhub-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: movements-api
+  namespace: midstreamhub
+spec:
+  selector:
+    app: movements-api
+  ports:
+    - port: 5003
+      targetPort: 8080

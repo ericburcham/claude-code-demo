@@ -6,7 +6,7 @@
 # ============================================================================
 
 # Services that have been implemented (add to this list as services are built)
-ACTIVE_SERVICES = ["contracts", "nominations"]
+ACTIVE_SERVICES = ["contracts", "nominations", "movements"]
 
 # Service port mappings
 SERVICE_PORTS = {
@@ -54,7 +54,7 @@ k8s_resource(
 k8s_resource(
     "nginx-ingress",
     port_forwards=["8080:8080"],
-    resource_deps=["contracts-api", "nominations-api"],
+    resource_deps=["contracts-api", "nominations-api", "movements-api"],
     labels=["infrastructure"],
 )
 
