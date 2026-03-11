@@ -1,7 +1,7 @@
 using System.Linq;
 using Nuke.Common;
 using Nuke.Common.IO;
-using Nuke.Common.Tooling;
+using Nuke.Common.Tools.Docker;
 using Nuke.Common.Tools.DotNet;
 using static Nuke.Common.Tools.DotNet.DotNetTasks;
 
@@ -120,6 +120,10 @@ class Build : NukeBuild
         {
             foreach (var service in ApiServices)
             {
+                var serviceSourceDir = SourceDirectory / service;
+                if (!serviceSourceDir.DirectoryExists())
+                    continue;
+
                 var serviceLower = service.ToLowerInvariant();
 
                 var apiDockerfile = RootDirectory / "Dockerfile.api";
@@ -129,11 +133,11 @@ class Build : NukeBuild
                         ? $"midstreamhub-{serviceLower}-api:latest"
                         : $"{DockerRegistry}/midstreamhub-{serviceLower}-api:latest";
 
-                    ProcessTasks.StartProcess(
-                            "docker",
-                            $"build -f {apiDockerfile} --build-arg SERVICE_NAME={service} -t {apiTag} .",
-                            workingDirectory: RootDirectory)
-                        .AssertZeroExitCode();
+                    DockerTasks.DockerBuild(s => s
+                        .SetFile(apiDockerfile)
+                        .SetBuildArg($"SERVICE_NAME={service}")
+                        .SetTag(apiTag)
+                        .SetPath(RootDirectory));
                 }
 
                 var migrationsDockerfile = RootDirectory / "Dockerfile.migrations";
@@ -143,11 +147,11 @@ class Build : NukeBuild
                         ? $"midstreamhub-{serviceLower}-migrations:latest"
                         : $"{DockerRegistry}/midstreamhub-{serviceLower}-migrations:latest";
 
-                    ProcessTasks.StartProcess(
-                            "docker",
-                            $"build -f {migrationsDockerfile} --build-arg SERVICE_NAME={service} -t {migTag} .",
-                            workingDirectory: RootDirectory)
-                        .AssertZeroExitCode();
+                    DockerTasks.DockerBuild(s => s
+                        .SetFile(migrationsDockerfile)
+                        .SetBuildArg($"SERVICE_NAME={service}")
+                        .SetTag(migTag)
+                        .SetPath(RootDirectory));
                 }
             }
         });
