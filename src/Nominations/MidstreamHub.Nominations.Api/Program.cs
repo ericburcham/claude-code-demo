@@ -28,14 +28,7 @@ public class Program
 
         // Swagger
         builder.Services.AddEndpointsApiExplorer();
-        builder.Services.AddSwaggerGen(c =>
-        {
-            c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
-            {
-                Title = "MidstreamHub Nominations API",
-                Version = "v1",
-            });
-        });
+        builder.Services.AddSwaggerGen();
 
         // NServiceBus
         builder.Host.UseNServiceBus(context =>
@@ -113,12 +106,13 @@ public class Program
             });
         });
 
-        // Swagger (dev only)
-        if (app.Environment.IsDevelopment())
+        // OpenAPI
+        app.UseSwagger(c => c.RouteTemplate = "openapi/{documentName}/openapi.json");
+        app.UseSwaggerUI(c =>
         {
-            app.UseSwagger();
-            app.UseSwaggerUI();
-        }
+            c.SwaggerEndpoint("v1/openapi.json", "MidstreamHub Nominations API");
+            c.RoutePrefix = "openapi";
+        });
 
         // Endpoints
         app.MapNominationEndpoints();

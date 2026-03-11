@@ -145,6 +145,7 @@ docker_build(
     target="dev",
     only=[
         "src/Web/midstreamhub-ui",
+        "docker/certs",
     ],
     live_update=[
         fall_back_on(["src/Web/midstreamhub-ui/package.json", "src/Web/midstreamhub-ui/package-lock.json"]),

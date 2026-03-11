@@ -69,7 +69,15 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 ## Docker & Tilt Conventions
 
 - **Local NuGet feed**: `src/nuget.config` references `../local-nuget` (relative path). Inside Docker (`WORKDIR /src`), this resolves to `/local-nuget`. All Dockerfiles must `COPY local-nuget/ /local-nuget/` and Tilt `only` filters must include `"local-nuget"`.
-- **Corporate proxy SSL cert**: Containers cannot reach nuget.org without the proxy root cert at `docker/certs/RootCert.pem`. All Dockerfiles must COPY it to `/usr/local/share/ca-certificates/RootCert.crt` and run `update-ca-certificates` BEFORE any `dotnet restore`. Tilt `only` filters must include `"docker/certs"`.
+- **Corporate proxy SSL cert (.NET/Debian)**: Containers cannot reach nuget.org without the proxy root cert at `docker/certs/RootCert.pem`. .NET Dockerfiles (Debian-based) must COPY it to `/usr/local/share/ca-certificates/RootCert.crt` and run `update-ca-certificates` BEFORE any `dotnet restore`.
+- **Corporate proxy SSL cert (Node/Alpine)**: Alpine images do NOT ship `ca-certificates`, and `apk` cannot install it behind the proxy (chicken-and-egg). Instead, manually append the cert to Alpine's CA bundle and set `NODE_EXTRA_CA_CERTS`:
+  ```dockerfile
+  COPY docker/certs/RootCert.pem /usr/local/share/ca-certificates/RootCert.crt
+  RUN cp /usr/local/share/ca-certificates/RootCert.crt /etc/ssl/certs/RootCert.pem && \
+      cat /usr/local/share/ca-certificates/RootCert.crt >> /etc/ssl/certs/ca-certificates.crt
+  ENV NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/RootCert.crt
+  ```
+- Tilt `only` filters must include `"docker/certs"` in ALL `docker_build` blocks (including web-ui).
 - **Database creation**: SQL Server does not auto-create the `MidstreamHub` database. Every migration K8S Job must include an `initContainers` entry using `mcr.microsoft.com/mssql-tools:latest` that waits for SQL Server readiness and runs `IF DB_ID('MidstreamHub') IS NULL CREATE DATABASE [MidstreamHub]`. See `k8s/migrations/contracts-migrations.yaml` as the reference template.
 - **Tiltfile ACTIVE_SERVICES**: Only add a service when ALL its required artifacts exist (k8s manifests, source projects, Dockerfiles). Missing files cause Tilt load errors.
 - **No `--no-restore`**: Do not use `--no-restore` on `dotnet publish` in Dockerfiles to avoid stale NuGet cache issues.
@@ -86,6 +94,22 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 - **Env var naming**: NEVER use `VITE_` prefix for server-side-only variables in `vite.config.ts`. Vite exposes `VITE_`-prefixed vars to client code via `import.meta.env`, which can leak internal hostnames to the browser. Use non-prefixed names (e.g., `API_PROXY_TARGET`) for server-only config.
 - **Proxy autoRewrite**: The Vite dev server proxy must include `autoRewrite: true` to rewrite `Location` headers in backend redirect responses, preventing internal K8S hostnames from leaking to the browser.
 - **Frontend-backend alignment**: Dropdown/select values in React components must exactly match backend enum values. Reference enums in `src/{Service}/MidstreamHub.{Service}.Domain/Enums/`.
+
+## OpenAPI Conventions
+
+- **Package versions**: Swashbuckle.AspNetCore **10.1.5+** and Microsoft.AspNetCore.OpenApi **10.0.4+** (required for .NET 10; older Swashbuckle versions silently fail)
+- **Registration**: Use parameterless `AddSwaggerGen()` — the `OpenApiInfo` type from Microsoft.OpenApi v1.x was removed in v2.x
+- **Route prefix**: OpenAPI docs are served at `/openapi` (not `/swagger`). Configure via:
+  ```csharp
+  app.UseSwagger(c => c.RouteTemplate = "openapi/{documentName}/openapi.json");
+  app.UseSwaggerUI(c =>
+  {
+      c.SwaggerEndpoint("v1/openapi.json", "Service Name");
+      c.RoutePrefix = "openapi";
+  });
+  ```
+- **Relative endpoints**: `SwaggerEndpoint` must use **relative** paths — absolute paths cause 404
+- **Always enabled**: No `IsDevelopment()` gate — public APIs should have public OpenAPI docs
 
 ## When Creating a New Service
 
