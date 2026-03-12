@@ -18,5 +18,9 @@ public class NominationFulfillmentSagaData : ContainSagaData
 
     public decimal ActualVolume { get; set; }
 
+    public DateTime ScheduledDate { get; set; }
+
+    public Guid BalancePeriodId { get; set; }
+
     public string Status { get; set; } = string.Empty;
 }
