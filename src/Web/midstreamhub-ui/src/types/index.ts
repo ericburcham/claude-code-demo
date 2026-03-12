@@ -107,3 +107,23 @@ export interface ConfirmMovementCommand {
   measurementGravity: number | null;
   measurementTemperature: number | null;
 }
+
+// Accounting
+export interface BalancePeriodDto {
+  id: string;
+  nominationId: string;
+  nominationNumber: string;
+  movementId: string;
+  periodStart: string;
+  periodEnd: string;
+  plannedVolumeAmount: number;
+  actualVolumeAmount: number;
+  unitOfMeasure: string;
+  variance: number;
+  variancePercent: number;
+  status: BalancePeriodStatus;
+  adjustmentVolumeAmount: number | null;
+  adjustmentReason: string | null;
+}
+
+export type BalancePeriodStatus = 'Pending' | 'Reconciled' | 'AdjustmentRequired' | 'Adjusted';
