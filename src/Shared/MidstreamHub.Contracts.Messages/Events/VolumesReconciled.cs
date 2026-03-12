@@ -9,4 +9,6 @@ public class VolumesReconciled : IEvent
     public Guid NominationId { get; set; }
 
     public decimal Variance { get; set; }
+
+    public decimal VariancePercent { get; set; }
 }
