@@ -42,6 +42,9 @@ Each saga orchestrates an eventual-consistency workflow across multiple services
 - Routing is configured in `src/{Service}/MidstreamHub.{Service}.Api/Program.cs`
 
 ### 5. Create saga persistence migration
+
+For the NServiceBus MS SQL Server Scripts, the latest documentation is always available here:  [**MS SQL Server Scripts**: Sagas](https://docs.particular.net/persistence/sql/sqlserver-scripts#build-time-saga)
+
 - Add a NEW migration to `src/NServiceBus/MidstreamHub.NServiceBus.Migrations/Migrations/`
 - Find the highest existing migration number (M0001, M0002...) and increment
 - Table name: `[nsb].[{EndpointName_dots_to_underscores}_{SagaName}Saga]`

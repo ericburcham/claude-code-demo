@@ -1765,10 +1765,17 @@ backend service, one on the frontend, one on the saga integration."
 #### Prompt D03:
 
 ```
-Use agent teams to build the Accounting service and wire it into the full saga.
+Create an agent team with three teammates — "accounting-backend", "saga-wiring",
+and "accounting-ui" — to build the Accounting service and wire it into the full saga.
+The three workstreams are fully independent and should proceed in parallel.
+Teammates "accounting-backend" and "saga-wiring" should coordinate on shared message
+contracts (ReconcileVolumes, VolumesReconciled, VarianceThresholdExceeded,
+BalanceAdjustmentCompleted) before implementation begins. Wait for teammates to
+complete their workstreams before synthesizing results.
+
 Coordinate three parallel workstreams:
 
-## Workstream 1: Accounting Service Backend
+## Workstream 1: Accounting Service Backend (teammate: accounting-backend)
 
 Create the Accounting service following established patterns.
 
@@ -1801,7 +1808,7 @@ Create the Accounting service following established patterns.
 
 Include migrations, K8S manifests, Tilt resources.
 
-## Workstream 2: Complete the Saga
+## Workstream 2: Complete the Saga (teammate: saga-wiring)
 
 In the Nominations service, update the NominationFulfillmentSaga:
 - Step 3: Handle MovementConfirmed → send ReconcileVolumes command to Accounting
@@ -1811,7 +1818,7 @@ In the Nominations service, update the NominationFulfillmentSaga:
 
 Update saga tests to cover all paths.
 
-## Workstream 3: Accounting UI + Dashboard
+## Workstream 3: Accounting UI + Dashboard (teammate: accounting-ui)
 
 ### Accounting Page (/accounting)
 - Replace placeholder with balance period table
