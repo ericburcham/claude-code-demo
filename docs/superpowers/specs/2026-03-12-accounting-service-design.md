@@ -37,9 +37,8 @@ Build the Accounting service as the fourth and final SOR in the MidstreamHub pip
 | NominationId | Guid | |
 | MovementId | Guid | |
 | PlannedVolumeAmount | decimal | |
-| PlannedVolumeUnitOfMeasure | string | |
 | ActualVolumeAmount | decimal | |
-| ActualVolumeUnitOfMeasure | string | |
+| UnitOfMeasure | string | Single field — both volumes share the same UoM (from ReconcileVolumes command) |
 | Variance | decimal | Calculated: Actual - Planned |
 | VariancePercent | decimal | Calculated: if Planned == 0 then 0, else (Actual - Planned) / Planned * 100 |
 | Status | BalancePeriodStatus | |
@@ -84,7 +83,7 @@ Build the Accounting service as the fourth and final SOR in the MidstreamHub pip
 - `AccountingDbContext` with `BalancePeriods` DbSet, schema = "accounting"
 - `BalancePeriodConfiguration`: entity config with column mappings, indexes on NominationId and MovementId
 - `BalancePeriodRepository` implements `IBalancePeriodRepository`
-- `NominationsApiClient` implements `INominationsApiClient` — typed HTTP client for nomination number hydration
+- `NominationsApiClient` implements `INominationsApiClient` (interface defined in Application layer at `Application/Services/INominationsApiClient.cs`, matching the Movements service `IContractsApiClient` pattern) — typed HTTP client for nomination number hydration
 
 ### Migrations
 
@@ -107,7 +106,7 @@ No new Dockerfiles needed. The shared `Dockerfile.api` and `Dockerfile.migration
 - Tiltfile: add "accounting" to ACTIVE_SERVICES, SERVICE_PORTS[accounting] = 5004
 - Tiltfile: add `"accounting-api"` to nginx-ingress `resource_deps`
 - Nginx: `upstream accounting_api` block + `location /api/accounting` block (no trailing slashes, cache-control headers)
-- ConfigMap: add `AccountingApi__BaseUrl: "http://accounting-api:5004"`
+- `k8s/services/accounting-api.yaml`: set env var `NominationsApi__BaseUrl: "http://nominations-api:5002"` (Accounting service calls Nominations API for nomination number hydration). Follows per-service env var pattern — NOT in configmap, which only holds shared infrastructure values.
 
 ### Build Prerequisite
 
@@ -139,7 +138,7 @@ NominationCompleted : IEvent
 
 ### Saga Step Implementations
 
-**Step 1 (update)** — Store `Data.ScheduledDate = message.NominationDate` (currently not captured).
+**Step 1 (update)** — Store `Data.ScheduledDate = message.NominationDate` into saga data for later use by Step 3's `ReconcileVolumes.PeriodStart`. The value is already passed to `ScheduleMovement` but not persisted in saga data.
 
 **Step 3 — Handle MovementConfirmed:**
 - Store `Data.ActualVolume = message.ActualVolume`
@@ -221,8 +220,7 @@ No changes needed — NominationCompleted is published by the saga, not handled 
 BalancePeriodDto {
   id, nominationId, nominationNumber, movementId,
   periodStart, periodEnd,
-  plannedVolumeAmount, plannedVolumeUnitOfMeasure,
-  actualVolumeAmount, actualVolumeUnitOfMeasure,
+  plannedVolumeAmount, actualVolumeAmount, unitOfMeasure,
   variance, variancePercent,
   status: BalancePeriodStatus,
   adjustmentVolumeAmount: number | null,
@@ -298,6 +296,7 @@ BalancePeriodStatus = 'Pending' | 'Reconciled' | 'AdjustmentRequired' | 'Adjuste
 - `Queries/GetBalancePeriodById/GetBalancePeriodByIdQueryHandler.cs`
 - `Handlers/HandleReconcileVolumesHandler.cs`
 - `Handlers/HandleInitiateBalanceAdjustmentHandler.cs`
+- `Services/INominationsApiClient.cs` (interface, matches Movements `IContractsApiClient` placement)
 
 **Domain layer** (`src/Accounting/MidstreamHub.Accounting.Domain/`):
 - `MidstreamHub.Accounting.Domain.csproj`
@@ -311,8 +310,7 @@ BalancePeriodStatus = 'Pending' | 'Reconciled' | 'AdjustmentRequired' | 'Adjuste
 - `Persistence/AccountingDbContext.cs`
 - `Persistence/Configurations/BalancePeriodConfiguration.cs`
 - `Repositories/BalancePeriodRepository.cs`
-- `HttpClients/NominationsApiClient.cs`
-- `HttpClients/INominationsApiClient.cs` (interface — or in Domain layer if preferred)
+- `HttpClients/NominationsApiClient.cs` (implements interface from Application layer)
 
 **Migrations** (`src/Accounting/MidstreamHub.Accounting.Migrations/`):
 - `MidstreamHub.Accounting.Migrations.csproj`
@@ -356,5 +354,4 @@ BalancePeriodStatus = 'Pending' | 'Reconciled' | 'AdjustmentRequired' | 'Adjuste
 - `src/Web/midstreamhub-ui/src/pages/Dashboard.tsx` — add accounting data, stat cards, feed items
 - `Tiltfile` — add accounting to ACTIVE_SERVICES, add accounting-api to nginx resource_deps
 - `k8s/infrastructure/nginx-ingress.yaml` — add accounting upstream + location
-- `k8s/infrastructure/configmap.yaml` — add AccountingApi__BaseUrl
 - `src/MidstreamHub.sln` — add Accounting projects
