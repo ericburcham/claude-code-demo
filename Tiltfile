@@ -46,7 +46,6 @@ k8s_resource(
 k8s_resource(
     "rabbitmq",
     port_forwards=["5672:5672", "15672:15672"],
-    resource_deps=["sqlserver"],
     labels=["infrastructure"],
 )
 
@@ -187,6 +186,7 @@ k8s_yaml("k8s/services/web-ui.yaml")
 k8s_resource(
     "web-ui",
     port_forwards=["3000:3000"],
+    resource_deps=["nginx-ingress"],
     labels=["frontend"],
 )
 
