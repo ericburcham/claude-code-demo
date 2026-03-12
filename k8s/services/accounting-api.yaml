@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: accounting-api
+  namespace: midstreamhub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: accounting-api
+  template:
+    metadata:
+      labels:
+        app: accounting-api
+    spec:
+      containers:
+        - name: accounting-api
+          image: midstreamhub/accounting-api
+          command: ["dotnet", "MidstreamHub.Accounting.Api.dll"]
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ConnectionStrings__Accounting
+              value: "Server=$(SqlServer__Host),$(SqlServer__Port);Database=MidstreamHub;User Id=sa;Password=MidstreamHub_Dev123!;TrustServerCertificate=true"
+            - name: NominationsApi__BaseUrl
+              value: "http://nominations-api:5002"
+          envFrom:
+            - configMapRef:
+                name: midstreamhub-config
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: accounting-api
+  namespace: midstreamhub
+spec:
+  selector:
+    app: accounting-api
+  ports:
+    - port: 5004
+      targetPort: 8080
