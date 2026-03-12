@@ -42,7 +42,7 @@ jobs:
         run: ./build.sh Compile
 
       - name: Test
-        run: ./build.sh Test --skip Compile
+        run: ./build.sh AllTests --skip Compile
 
       - name: Frontend install
         working-directory: src/Web/midstreamhub-ui
