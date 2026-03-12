@@ -77,3 +77,33 @@ export interface ContractInfoDto {
   maxVolumeAmount: number;
   maxVolumeUnitOfMeasure: string;
 }
+
+export interface MovementDto {
+  id: string;
+  movementNumber: string;
+  nominationId: string;
+  contractId: string;
+  contractNumber: string;
+  productCode: string;
+  productName: string;
+  scheduledVolumeAmount: number;
+  scheduledVolumeUnitOfMeasure: string;
+  actualVolumeAmount: number | null;
+  actualVolumeUnitOfMeasure: string | null;
+  scheduledDate: string;
+  confirmedDate: string | null;
+  measurementGravity: number | null;
+  measurementTemperature: number | null;
+  receiptPoint: string;
+  deliveryPoint: string;
+  status: MovementStatus;
+  rejectionReason: string | null;
+}
+
+export type MovementStatus = 'Scheduled' | 'InTransit' | 'Delivered' | 'Confirmed' | 'Rejected';
+
+export interface ConfirmMovementCommand {
+  actualVolume: number;
+  measurementGravity: number | null;
+  measurementTemperature: number | null;
+}

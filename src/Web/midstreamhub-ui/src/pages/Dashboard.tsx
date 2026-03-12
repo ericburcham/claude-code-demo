@@ -2,9 +2,18 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { contractsApi } from '../api/contractsApi';
 import { nominationsApi } from '../api/nominationsApi';
-import type { ContractDto, NominationDto } from '../types';
+import { movementsApi } from '../api/movementsApi';
+import type { ContractDto, NominationDto, MovementDto } from '../types';
 import StatusBadge from '../components/StatusBadge';
 import styles from './Dashboard.module.css';
+
+const MOVEMENT_COLORS: Record<string, string> = {
+  Scheduled: 'blue',
+  InTransit: 'purple',
+  Delivered: 'orange',
+  Confirmed: 'green',
+  Rejected: 'red',
+};
 
 interface PipelineStage {
   name: string;
@@ -18,15 +27,18 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const [contracts, setContracts] = useState<ContractDto[]>([]);
   const [nominations, setNominations] = useState<NominationDto[]>([]);
+  const [movements, setMovements] = useState<MovementDto[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(() => {
     return Promise.all([
-      contractsApi.getContracts().catch(() => []),
-      nominationsApi.getNominations().catch(() => []),
-    ]).then(([c, n]) => {
+      contractsApi.getContracts().catch(() => [] as ContractDto[]),
+      nominationsApi.getNominations().catch(() => [] as NominationDto[]),
+      movementsApi.getMovements().catch(() => [] as MovementDto[]),
+    ]).then(([c, n, m]) => {
       setContracts(c);
       setNominations(n);
+      setMovements(m);
     });
   }, []);
 
@@ -42,7 +54,7 @@ export default function Dashboard() {
   const stages: PipelineStage[] = [
     { name: 'Contracts', path: '/contracts', count: contracts.length, icon: '◆', color: 'var(--blue-500)' },
     { name: 'Nominations', path: '/nominations', count: nominations.length, icon: '▶', color: 'var(--purple-500)' },
-    { name: 'Movements', path: '/movements', count: 0, icon: '◇', color: 'var(--orange-500)' },
+    { name: 'Movements', path: '/movements', count: movements.length, icon: '◇', color: 'var(--orange-500)' },
     { name: 'Accounting', path: '/accounting', count: 0, icon: '▣', color: 'var(--green-500)' },
   ];
 
@@ -59,6 +71,12 @@ export default function Dashboard() {
       label: `${n.nominationNumber} — ${n.productName}`,
       status: n.status,
       date: n.nominationDate,
+    })),
+    ...movements.map(m => ({
+      type: 'Movement' as const,
+      label: `${m.movementNumber} — ${m.productName}`,
+      status: m.status,
+      date: m.scheduledDate,
     })),
   ]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -140,7 +158,7 @@ export default function Dashboard() {
               <div key={i} className={styles.activityItem}>
                 <div className={styles.activityType}>{item.type}</div>
                 <div className={styles.activityLabel}>{item.label}</div>
-                <StatusBadge status={item.status} />
+                <StatusBadge status={item.status} colorOverrides={item.type === 'Movement' ? MOVEMENT_COLORS : undefined} />
                 <div className={styles.activityDate}>
                   {new Date(item.date).toLocaleDateString()}
                 </div>
