@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { contractsApi } from '../api/contractsApi';
 import { nominationsApi } from '../api/nominationsApi';
 import { movementsApi } from '../api/movementsApi';
-import type { ContractDto, NominationDto, MovementDto } from '../types';
+import { accountingApi } from '../api/accountingApi';
+import type { ContractDto, NominationDto, MovementDto, BalancePeriodDto } from '../types';
 import StatusBadge from '../components/StatusBadge';
 import styles from './Dashboard.module.css';
 
@@ -13,6 +14,13 @@ const MOVEMENT_COLORS: Record<string, string> = {
   Delivered: 'orange',
   Confirmed: 'green',
   Rejected: 'red',
+};
+
+const ACCOUNTING_COLORS: Record<string, string> = {
+  Pending: 'blue',
+  Reconciled: 'green',
+  AdjustmentRequired: 'orange',
+  Adjusted: 'purple',
 };
 
 interface PipelineStage {
@@ -28,6 +36,7 @@ export default function Dashboard() {
   const [contracts, setContracts] = useState<ContractDto[]>([]);
   const [nominations, setNominations] = useState<NominationDto[]>([]);
   const [movements, setMovements] = useState<MovementDto[]>([]);
+  const [balancePeriods, setBalancePeriods] = useState<BalancePeriodDto[]>([]);
   const [loading, setLoading] = useState(true);
 
   const loadData = useCallback(() => {
@@ -35,10 +44,12 @@ export default function Dashboard() {
       contractsApi.getContracts().catch(() => [] as ContractDto[]),
       nominationsApi.getNominations().catch(() => [] as NominationDto[]),
       movementsApi.getMovements().catch(() => [] as MovementDto[]),
-    ]).then(([c, n, m]) => {
+      accountingApi.getBalancePeriods().catch(() => [] as BalancePeriodDto[]),
+    ]).then(([c, n, m, a]) => {
       setContracts(c);
       setNominations(n);
       setMovements(m);
+      setBalancePeriods(a);
     });
   }, []);
 
@@ -55,7 +66,7 @@ export default function Dashboard() {
     { name: 'Contracts', path: '/contracts', count: contracts.length, icon: '◆', color: 'var(--blue-500)' },
     { name: 'Nominations', path: '/nominations', count: nominations.length, icon: '▶', color: 'var(--purple-500)' },
     { name: 'Movements', path: '/movements', count: movements.length, icon: '◇', color: 'var(--orange-500)' },
-    { name: 'Accounting', path: '/accounting', count: 0, icon: '▣', color: 'var(--green-500)' },
+    { name: 'Accounting', path: '/accounting', count: balancePeriods.length, icon: '▣', color: 'var(--green-500)' },
   ];
 
   // Combine recent items into an activity feed
@@ -77,6 +88,12 @@ export default function Dashboard() {
       label: `${m.movementNumber} — ${m.productName}`,
       status: m.status,
       date: m.scheduledDate,
+    })),
+    ...balancePeriods.map(bp => ({
+      type: 'Accounting' as const,
+      label: `${bp.nominationNumber} — ${bp.variancePercent.toFixed(1)}% variance`,
+      status: bp.status,
+      date: bp.periodEnd,
     })),
   ]
     .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
@@ -143,6 +160,23 @@ export default function Dashboard() {
             {loading ? '—' : nominations.filter(n => n.status === 'Completed').length}
           </div>
         </div>
+        <div className={styles.statCard}>
+          <div className={styles.statLabel}>Total Volume Moved</div>
+          <div className={styles.statValue}>
+            {loading ? '—' : movements
+              .filter(m => m.status === 'Confirmed')
+              .reduce((sum, m) => sum + (m.actualVolumeAmount ?? 0), 0)
+              .toLocaleString()}
+          </div>
+        </div>
+        <div className={styles.statCard}>
+          <div className={styles.statLabel}>Avg Variance %</div>
+          <div className={styles.statValue}>
+            {loading ? '—' : balancePeriods.length > 0
+              ? (balancePeriods.reduce((sum, bp) => sum + Math.abs(bp.variancePercent), 0) / balancePeriods.length).toFixed(1) + '%'
+              : '—'}
+          </div>
+        </div>
       </div>
 
       {/* Recent Activity */}
@@ -158,7 +192,7 @@ export default function Dashboard() {
               <div key={i} className={styles.activityItem}>
                 <div className={styles.activityType}>{item.type}</div>
                 <div className={styles.activityLabel}>{item.label}</div>
-                <StatusBadge status={item.status} colorOverrides={item.type === 'Movement' ? MOVEMENT_COLORS : undefined} />
+                <StatusBadge status={item.status} colorOverrides={item.type === 'Movement' ? MOVEMENT_COLORS : item.type === 'Accounting' ? ACCOUNTING_COLORS : undefined} />
                 <div className={styles.activityDate}>
                   {new Date(item.date).toLocaleDateString()}
                 </div>
