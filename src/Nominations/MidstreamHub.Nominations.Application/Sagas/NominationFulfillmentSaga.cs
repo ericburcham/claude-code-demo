@@ -88,7 +88,7 @@ public class NominationFulfillmentSaga :
         await context.Publish(new NominationCompleted
         {
             NominationId = Data.NominationId,
-            CompletedDate = DateTime.UtcNow,
+            CompletedDate = DateTime.Now,
         });
 
         MarkAsComplete();
@@ -124,7 +124,7 @@ public class NominationFulfillmentSaga :
         await context.Publish(new NominationCompleted
         {
             NominationId = Data.NominationId,
-            CompletedDate = DateTime.UtcNow,
+            CompletedDate = DateTime.Now,
         });
 
         MarkAsComplete();

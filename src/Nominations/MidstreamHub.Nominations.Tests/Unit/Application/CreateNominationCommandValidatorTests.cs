@@ -88,7 +88,7 @@ public class CreateNominationCommandValidatorTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            ScheduledDeliveryDate = DateTime.UtcNow.AddDays(7),
+            ScheduledDeliveryDate = DateTime.Now.AddDays(7),
         };
     }
 }

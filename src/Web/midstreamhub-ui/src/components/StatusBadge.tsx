@@ -1,4 +1,4 @@
-import type { ContractStatus, NominationStatus, MovementStatus } from '../types';
+import type { ContractStatus, NominationStatus, MovementStatus, BalancePeriodStatus } from '../types';
 import styles from './StatusBadge.module.css';
 
 const statusColors: Record<string, string> = {
@@ -17,7 +17,7 @@ const statusColors: Record<string, string> = {
 };
 
 interface Props {
-  status: ContractStatus | NominationStatus | MovementStatus;
+  status: ContractStatus | NominationStatus | MovementStatus | BalancePeriodStatus;
   colorOverrides?: Record<string, string>;
 }
 

@@ -22,15 +22,15 @@ public class NominationRepository : INominationRepository
 
     public async Task AddAsync(Nomination entity, CancellationToken cancellationToken = default)
     {
-        entity.CreatedAt = DateTime.UtcNow;
-        entity.UpdatedAt = DateTime.UtcNow;
+        entity.CreatedAt = DateTime.Now;
+        entity.UpdatedAt = DateTime.Now;
         await _dbContext.Nominations.AddAsync(entity, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task UpdateAsync(Nomination entity, CancellationToken cancellationToken = default)
     {
-        entity.UpdatedAt = DateTime.UtcNow;
+        entity.UpdatedAt = DateTime.Now;
         _dbContext.Nominations.Update(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }

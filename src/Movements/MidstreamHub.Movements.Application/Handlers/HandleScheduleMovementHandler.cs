@@ -35,7 +35,7 @@ public class HandleScheduleMovementHandler : IHandleMessages<ScheduleMovement>
         var unitOfMeasure = new UnitOfMeasure(message.UnitOfMeasure, message.UnitOfMeasure, 1.0m);
         var scheduledVolume = new Volume(message.ScheduledVolume, unitOfMeasure);
 
-        var movementNumber = $"MVT-{DateTime.UtcNow:yyyy}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
+        var movementNumber = $"MVT-{DateTime.Now:yyyy}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
 
         var movement = new Movement(
             Guid.NewGuid(),

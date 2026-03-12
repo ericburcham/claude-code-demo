@@ -123,8 +123,8 @@ public class BalancePeriodTests
     {
         return new BalancePeriod(
             Guid.NewGuid(),
-            DateTime.UtcNow.AddDays(-1),
-            DateTime.UtcNow,
+            DateTime.Now.AddDays(-1),
+            DateTime.Now,
             Guid.NewGuid(),
             Guid.NewGuid(),
             planned,

@@ -219,6 +219,48 @@ export default function Movements() {
                 </>
               )}
 
+              {/* Begin Transit Action */}
+              {selectedMovement.status === 'Scheduled' && (
+                <div className={styles.drawerActions}>
+                  <button className={styles.primaryBtn} disabled={submitting} onClick={async () => {
+                    setSubmitting(true);
+                    try {
+                      await movementsApi.beginTransit(selectedMovement.id);
+                      setToast({ message: 'Movement is now in transit', type: 'success' });
+                      closeDrawer();
+                      loadMovements();
+                    } catch {
+                      setToast({ message: 'Failed to begin transit', type: 'error' });
+                    } finally {
+                      setSubmitting(false);
+                    }
+                  }}>
+                    {submitting ? 'Updating...' : 'Begin Transit'}
+                  </button>
+                </div>
+              )}
+
+              {/* Mark Delivered Action */}
+              {selectedMovement.status === 'InTransit' && (
+                <div className={styles.drawerActions}>
+                  <button className={styles.primaryBtn} disabled={submitting} onClick={async () => {
+                    setSubmitting(true);
+                    try {
+                      await movementsApi.deliverMovement(selectedMovement.id);
+                      setToast({ message: 'Movement marked as delivered', type: 'success' });
+                      closeDrawer();
+                      loadMovements();
+                    } catch {
+                      setToast({ message: 'Failed to mark as delivered', type: 'error' });
+                    } finally {
+                      setSubmitting(false);
+                    }
+                  }}>
+                    {submitting ? 'Updating...' : 'Mark Delivered'}
+                  </button>
+                </div>
+              )}
+
               {/* Confirm Action */}
               {selectedMovement.status === 'Delivered' && !showConfirmForm && (
                 <div className={styles.drawerActions}>

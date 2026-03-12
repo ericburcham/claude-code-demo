@@ -38,8 +38,8 @@ public class HandleReconcileVolumesHandlerTests
             PlannedVolume = 1000m,
             ActualVolume = 995m,
             UnitOfMeasure = "bbl",
-            PeriodStart = DateTime.UtcNow.AddDays(-1),
-            PeriodEnd = DateTime.UtcNow,
+            PeriodStart = DateTime.Now.AddDays(-1),
+            PeriodEnd = DateTime.Now,
         };
 
         await _handler.Handle(message, context);
@@ -63,8 +63,8 @@ public class HandleReconcileVolumesHandlerTests
             PlannedVolume = 1000m,
             ActualVolume = 900m,
             UnitOfMeasure = "bbl",
-            PeriodStart = DateTime.UtcNow.AddDays(-1),
-            PeriodEnd = DateTime.UtcNow,
+            PeriodStart = DateTime.Now.AddDays(-1),
+            PeriodEnd = DateTime.Now,
         };
 
         await _handler.Handle(message, context);
@@ -89,8 +89,8 @@ public class HandleReconcileVolumesHandlerTests
             PlannedVolume = 0m,
             ActualVolume = 100m,
             UnitOfMeasure = "bbl",
-            PeriodStart = DateTime.UtcNow.AddDays(-1),
-            PeriodEnd = DateTime.UtcNow,
+            PeriodStart = DateTime.Now.AddDays(-1),
+            PeriodEnd = DateTime.Now,
         };
 
         await _handler.Handle(message, context);

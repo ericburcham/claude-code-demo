@@ -52,8 +52,8 @@ public class ContractsDbContextTests
     public async Task CanSaveAndRetrieveContract()
     {
         var counterparty = new Counterparty(Guid.NewGuid(), "ACME Corp", "ACME", true);
-        counterparty.CreatedAt = DateTime.UtcNow;
-        counterparty.UpdatedAt = DateTime.UtcNow;
+        counterparty.CreatedAt = DateTime.Now;
+        counterparty.UpdatedAt = DateTime.Now;
         _dbContext.Counterparties.Add(counterparty);
         await _dbContext.SaveChangesAsync();
 
@@ -67,8 +67,8 @@ public class ContractsDbContextTests
             new DateTime(2025, 1, 1),
             new DateTime(2025, 12, 31),
             volume);
-        contract.CreatedAt = DateTime.UtcNow;
-        contract.UpdatedAt = DateTime.UtcNow;
+        contract.CreatedAt = DateTime.Now;
+        contract.UpdatedAt = DateTime.Now;
 
         _dbContext.Contracts.Add(contract);
         await _dbContext.SaveChangesAsync();

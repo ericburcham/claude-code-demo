@@ -19,7 +19,7 @@ public class NominationFulfillmentSagaTests
 
         var nominationId = Guid.NewGuid();
         var contractId = Guid.NewGuid();
-        var nominationDate = DateTime.UtcNow;
+        var nominationDate = DateTime.Now;
 
         var result = await saga.Handle(new NominationSubmitted
         {
@@ -57,7 +57,7 @@ public class NominationFulfillmentSagaTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            NominationDate = DateTime.UtcNow,
+            NominationDate = DateTime.Now,
         });
 
         Assert.That(result.SagaDataSnapshot.NominationId, Is.EqualTo(nominationId));
@@ -84,7 +84,7 @@ public class NominationFulfillmentSagaTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            NominationDate = DateTime.UtcNow,
+            NominationDate = DateTime.Now,
         });
 
         var result = await saga.Handle(new MovementScheduled
@@ -112,7 +112,7 @@ public class NominationFulfillmentSagaTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            NominationDate = DateTime.UtcNow,
+            NominationDate = DateTime.Now,
         });
 
         Assert.That(result.SagaDataSnapshot.NominationId, Is.EqualTo(nominationId));
@@ -125,7 +125,7 @@ public class NominationFulfillmentSagaTests
         var saga = new TestableSaga<NominationFulfillmentSaga, NominationFulfillmentSagaData>(
             () => new NominationFulfillmentSaga(NullLogger<NominationFulfillmentSaga>.Instance));
 
-        var nominationDate = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Utc);
+        var nominationDate = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Local);
 
         var result = await saga.Handle(new NominationSubmitted
         {
@@ -148,8 +148,8 @@ public class NominationFulfillmentSagaTests
 
         var nominationId = Guid.NewGuid();
         var movementId = Guid.NewGuid();
-        var nominationDate = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Utc);
-        var measurementTimestamp = new DateTime(2026, 3, 16, 12, 0, 0, DateTimeKind.Utc);
+        var nominationDate = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Local);
+        var measurementTimestamp = new DateTime(2026, 3, 16, 12, 0, 0, DateTimeKind.Local);
 
         await saga.Handle(new NominationSubmitted
         {
@@ -199,7 +199,7 @@ public class NominationFulfillmentSagaTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            NominationDate = DateTime.UtcNow,
+            NominationDate = DateTime.Now,
         });
 
         await saga.Handle(new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = nominationId });
@@ -210,7 +210,7 @@ public class NominationFulfillmentSagaTests
             NominationId = nominationId,
             ActualVolume = 995m,
             UnitOfMeasure = "bbl",
-            MeasurementTimestamp = DateTime.UtcNow,
+            MeasurementTimestamp = DateTime.Now,
         });
 
         var result = await saga.Handle(new VolumesReconciled
@@ -244,7 +244,7 @@ public class NominationFulfillmentSagaTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            NominationDate = DateTime.UtcNow,
+            NominationDate = DateTime.Now,
         });
 
         await saga.Handle(new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = nominationId });
@@ -255,7 +255,7 @@ public class NominationFulfillmentSagaTests
             NominationId = nominationId,
             ActualVolume = 900m,
             UnitOfMeasure = "bbl",
-            MeasurementTimestamp = DateTime.UtcNow,
+            MeasurementTimestamp = DateTime.Now,
         });
 
         var result = await saga.Handle(new VarianceThresholdExceeded
@@ -292,7 +292,7 @@ public class NominationFulfillmentSagaTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            NominationDate = DateTime.UtcNow,
+            NominationDate = DateTime.Now,
         });
 
         await saga.Handle(new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = nominationId });
@@ -303,7 +303,7 @@ public class NominationFulfillmentSagaTests
             NominationId = nominationId,
             ActualVolume = 900m,
             UnitOfMeasure = "bbl",
-            MeasurementTimestamp = DateTime.UtcNow,
+            MeasurementTimestamp = DateTime.Now,
         });
 
         await saga.Handle(new VarianceThresholdExceeded

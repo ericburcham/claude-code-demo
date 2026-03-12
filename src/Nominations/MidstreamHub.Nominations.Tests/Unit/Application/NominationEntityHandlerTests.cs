@@ -60,7 +60,7 @@ public class NominationEntityHandlerTests
                 NominationId = nomination.Id,
                 ActualVolume = 1000m,
                 UnitOfMeasure = "bbl",
-                MeasurementTimestamp = DateTime.UtcNow,
+                MeasurementTimestamp = DateTime.Now,
             },
             context);
 
@@ -83,7 +83,7 @@ public class NominationEntityHandlerTests
             new NominationCompleted
             {
                 NominationId = nomination.Id,
-                CompletedDate = DateTime.UtcNow,
+                CompletedDate = DateTime.Now,
             },
             context);
 
@@ -115,8 +115,8 @@ public class NominationEntityHandlerTests
             new ContractReference(Guid.NewGuid(), "CTR-001"),
             new ProductCode("C3", "Propane", "bbl"),
             new Volume(1000m, new UnitOfMeasure("bbl", "Barrels", 1.0m)),
-            DateTime.UtcNow,
-            DateTime.UtcNow.AddDays(1));
+            DateTime.Now,
+            DateTime.Now.AddDays(1));
 
         // Advance the state machine to the desired status
         if (status >= NominationStatus.Scheduled)

@@ -36,7 +36,7 @@ public class HandleScheduleMovementHandlerTests
             ProductCode = "C3",
             ScheduledVolume = 1000m,
             UnitOfMeasure = "bbl",
-            ScheduledDate = DateTime.UtcNow.AddDays(1),
+            ScheduledDate = DateTime.Now.AddDays(1),
         };
 
         await handler.Handle(message, context);
@@ -66,7 +66,7 @@ public class HandleScheduleMovementHandlerTests
             ProductCode = "C3",
             ScheduledVolume = 1000m,
             UnitOfMeasure = "bbl",
-            ScheduledDate = DateTime.UtcNow.AddDays(1),
+            ScheduledDate = DateTime.Now.AddDays(1),
         };
 
         Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(message, context));

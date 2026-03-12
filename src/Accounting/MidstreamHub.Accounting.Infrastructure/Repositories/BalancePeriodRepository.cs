@@ -21,15 +21,15 @@ public class BalancePeriodRepository : IBalancePeriodRepository
 
     public async Task AddAsync(BalancePeriod entity, CancellationToken cancellationToken = default)
     {
-        entity.CreatedAt = DateTime.UtcNow;
-        entity.UpdatedAt = DateTime.UtcNow;
+        entity.CreatedAt = DateTime.Now;
+        entity.UpdatedAt = DateTime.Now;
         await _dbContext.BalancePeriods.AddAsync(entity, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task UpdateAsync(BalancePeriod entity, CancellationToken cancellationToken = default)
     {
-        entity.UpdatedAt = DateTime.UtcNow;
+        entity.UpdatedAt = DateTime.Now;
         _dbContext.BalancePeriods.Update(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }

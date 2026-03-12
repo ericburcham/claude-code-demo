@@ -20,4 +20,12 @@ export const movementsApi = {
   confirmMovement: async (id: string, command: ConfirmMovementCommand): Promise<void> => {
     await api.put(`/${id}/confirm`, command);
   },
+
+  beginTransit: async (id: string): Promise<void> => {
+    await api.put(`/${id}/begin-transit`);
+  },
+
+  deliverMovement: async (id: string): Promise<void> => {
+    await api.put(`/${id}/deliver`);
+  },
 };

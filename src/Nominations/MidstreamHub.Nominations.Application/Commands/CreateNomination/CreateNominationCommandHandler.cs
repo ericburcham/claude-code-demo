@@ -46,7 +46,7 @@ public class CreateNominationCommandHandler : IRequestHandler<CreateNominationCo
         var contractReference = new ContractReference(contract.Id, contract.ContractNumber);
         var productCode = new ProductCode(request.ProductCode, contract.ProductName, request.UnitOfMeasure);
 
-        var nominationNumber = $"NOM-{DateTime.UtcNow:yyyy}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
+        var nominationNumber = $"NOM-{DateTime.Now:yyyy}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
 
         var nomination = new Nomination(
             Guid.NewGuid(),
@@ -54,7 +54,7 @@ public class CreateNominationCommandHandler : IRequestHandler<CreateNominationCo
             contractReference,
             productCode,
             volume,
-            DateTime.UtcNow,
+            DateTime.Now,
             request.ScheduledDeliveryDate);
 
         await _nominationRepository.AddAsync(nomination, cancellationToken);

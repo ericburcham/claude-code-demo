@@ -32,8 +32,8 @@ public class HandleInitiateBalanceAdjustmentHandlerTests
     {
         var balancePeriod = new BalancePeriod(
             Guid.NewGuid(),
-            DateTime.UtcNow.AddDays(-1),
-            DateTime.UtcNow,
+            DateTime.Now.AddDays(-1),
+            DateTime.Now,
             Guid.NewGuid(),
             Guid.NewGuid(),
             1000m,

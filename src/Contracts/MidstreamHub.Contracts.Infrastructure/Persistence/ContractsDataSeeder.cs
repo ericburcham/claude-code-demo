@@ -21,7 +21,7 @@ public class ContractsDataSeeder
     {
         _logger.LogInformation("Starting Contracts seed data check...");
 
-        var now = DateTime.UtcNow;
+        var now = DateTime.Now;
 
         var products = await SeedProductsAsync(now);
         var counterparties = await SeedCounterpartiesAsync(now);
@@ -123,8 +123,8 @@ public class ContractsDataSeeder
             acme.Id,
             "C3",
             ContractType.Supply,
-            new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc),
-            new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Utc),
+            new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Local),
+            new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Local),
             maxVolume)
         {
             CreatedAt = now,
