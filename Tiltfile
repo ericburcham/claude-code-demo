@@ -93,6 +93,33 @@ for svc in ACTIVE_SERVICES:
         labels=["migrations"],
     )
 
+# NServiceBus persistence migrations (cross-cutting, no API service)
+docker_build(
+    "midstreamhub/nservicebus-migrations",
+    context=".",
+    dockerfile="Dockerfile.migrations",
+    build_args={"SERVICE_NAME": "NServiceBus"},
+    only=[
+        "docker/certs",
+        "src/MidstreamHub.sln",
+        "src/Directory.Build.props",
+        "src/Directory.Packages.props",
+        "src/StyleCopAnalyzers.ruleset",
+        "src/stylecop.json",
+        "src/nuget.config",
+        "local-nuget",
+        "src/Shared",
+        "src/NServiceBus/MidstreamHub.NServiceBus.Migrations",
+        "src/NServiceBus/MidstreamHub.NServiceBus.Migrations.Runner",
+    ],
+)
+k8s_yaml("k8s/migrations/nservicebus-migrations.yaml")
+k8s_resource(
+    "nservicebus-migrations",
+    resource_deps=["sqlserver"],
+    labels=["migrations"],
+)
+
 # ============================================================================
 # .NET API Services
 # ============================================================================
@@ -130,7 +157,7 @@ for svc in ACTIVE_SERVICES:
     k8s_resource(
         "%s-api" % svc,
         port_forwards=["%d:8080" % port],
-        resource_deps=["%s-migrations" % svc, "rabbitmq"],
+        resource_deps=["%s-migrations" % svc, "nservicebus-migrations", "rabbitmq"],
         labels=["services"],
     )
 
@@ -179,11 +206,14 @@ local_resource(
 # Button: Re-run all migrations
 local_resource(
     "rerun-migrations",
-    cmd=" && ".join([
-        "kubectl delete job %s-migrations -n midstreamhub --ignore-not-found" % svc +
-        " && kubectl apply -f k8s/migrations/%s-migrations.yaml" % svc
-        for svc in ACTIVE_SERVICES
-    ]),
+    cmd=" && ".join(
+        ["kubectl delete job nservicebus-migrations -n midstreamhub --ignore-not-found && kubectl apply -f k8s/migrations/nservicebus-migrations.yaml"] +
+        [
+            "kubectl delete job %s-migrations -n midstreamhub --ignore-not-found" % svc +
+            " && kubectl apply -f k8s/migrations/%s-migrations.yaml" % svc
+            for svc in ACTIVE_SERVICES
+        ]
+    ),
     auto_init=False,
     trigger_mode=TRIGGER_MODE_MANUAL,
     resource_deps=["sqlserver"],
