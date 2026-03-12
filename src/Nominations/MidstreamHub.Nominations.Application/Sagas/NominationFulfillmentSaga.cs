@@ -28,6 +28,7 @@ public class NominationFulfillmentSaga :
         Data.ProductCode = message.ProductCode;
         Data.NominatedVolume = message.NominatedVolume;
         Data.UnitOfMeasure = message.UnitOfMeasure;
+        Data.ScheduledDate = message.NominationDate;
         Data.Status = "AwaitingMovement";
 
         _logger.LogInformation("Saga started for Nomination {NominationId}, scheduling movement", message.NominationId);
@@ -53,28 +54,80 @@ public class NominationFulfillmentSaga :
         return Task.CompletedTask;
     }
 
-    public Task Handle(MovementConfirmed message, IMessageHandlerContext context)
+    public async Task Handle(MovementConfirmed message, IMessageHandlerContext context)
     {
-        _logger.LogInformation("MovementConfirmed handler not yet implemented");
-        return Task.CompletedTask;
+        Data.ActualVolume = message.ActualVolume;
+        Data.Status = "AwaitingReconciliation";
+
+        _logger.LogInformation(
+            "Movement {MovementId} confirmed for Nomination {NominationId}, sending for reconciliation",
+            Data.MovementId,
+            Data.NominationId);
+
+        await context.Send(new ReconcileVolumes
+        {
+            MovementId = Data.MovementId,
+            NominationId = Data.NominationId,
+            PlannedVolume = Data.NominatedVolume,
+            ActualVolume = message.ActualVolume,
+            UnitOfMeasure = Data.UnitOfMeasure,
+            PeriodStart = Data.ScheduledDate,
+            PeriodEnd = message.MeasurementTimestamp,
+        });
     }
 
-    public Task Handle(VolumesReconciled message, IMessageHandlerContext context)
+    public async Task Handle(VolumesReconciled message, IMessageHandlerContext context)
     {
-        _logger.LogInformation("VolumesReconciled handler not yet implemented");
-        return Task.CompletedTask;
+        Data.Status = "Completed";
+
+        _logger.LogInformation(
+            "Volumes reconciled for Nomination {NominationId}, variance {VariancePercent}%. Saga complete.",
+            Data.NominationId,
+            message.VariancePercent);
+
+        await context.Publish(new NominationCompleted
+        {
+            NominationId = Data.NominationId,
+            CompletedDate = DateTime.UtcNow,
+        });
+
+        MarkAsComplete();
     }
 
-    public Task Handle(VarianceThresholdExceeded message, IMessageHandlerContext context)
+    public async Task Handle(VarianceThresholdExceeded message, IMessageHandlerContext context)
     {
-        _logger.LogInformation("VarianceThresholdExceeded handler not yet implemented");
-        return Task.CompletedTask;
+        Data.BalancePeriodId = message.BalancePeriodId;
+        Data.Status = "AdjustmentRequired";
+
+        _logger.LogInformation(
+            "Variance {VariancePercent}% exceeds threshold for Nomination {NominationId}, initiating balance adjustment",
+            message.VariancePercent,
+            Data.NominationId);
+
+        await context.Send(new InitiateBalanceAdjustment
+        {
+            BalancePeriodId = message.BalancePeriodId,
+            VarianceVolume = message.Variance,
+            UnitOfMeasure = Data.UnitOfMeasure,
+            Reason = $"Automatic adjustment: variance of {message.VariancePercent:F2}% exceeds {message.ThresholdPercent:F2}% threshold",
+        });
     }
 
-    public Task Handle(BalanceAdjustmentCompleted message, IMessageHandlerContext context)
+    public async Task Handle(BalanceAdjustmentCompleted message, IMessageHandlerContext context)
     {
-        _logger.LogInformation("BalanceAdjustmentCompleted handler not yet implemented");
-        return Task.CompletedTask;
+        Data.Status = "Completed";
+
+        _logger.LogInformation(
+            "Balance adjustment completed for Nomination {NominationId}. Saga complete.",
+            Data.NominationId);
+
+        await context.Publish(new NominationCompleted
+        {
+            NominationId = Data.NominationId,
+            CompletedDate = DateTime.UtcNow,
+        });
+
+        MarkAsComplete();
     }
 
     protected override void ConfigureHowToFindSaga(SagaPropertyMapper<NominationFulfillmentSagaData> mapper)
