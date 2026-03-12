@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Autofac.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MidstreamHub.Accounting.Application\MidstreamHub.Accounting.Application.csproj" />
+    <ProjectReference Include="..\MidstreamHub.Accounting.Domain\MidstreamHub.Accounting.Domain.csproj" />
+  </ItemGroup>
+
+</Project>
