@@ -1,6 +1,6 @@
 namespace MidstreamHub.Contracts.Application.Commands.ActivateContract;
 
-using MediatR;
+using Mediator;
 
 public class ActivateContractCommand : IRequest
 {

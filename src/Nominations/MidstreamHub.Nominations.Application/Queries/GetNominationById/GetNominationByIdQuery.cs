@@ -1,6 +1,6 @@
 namespace MidstreamHub.Nominations.Application.Queries.GetNominationById;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Nominations.Application.DTOs;
 
 public class GetNominationByIdQuery : IRequest<NominationDto?>

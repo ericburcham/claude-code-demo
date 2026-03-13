@@ -1,6 +1,6 @@
 namespace MidstreamHub.Accounting.Application.Queries.GetBalancePeriodById;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Accounting.Application.DTOs;
 using MidstreamHub.Accounting.Application.Services;
 using MidstreamHub.Accounting.Domain.Repositories;
@@ -16,7 +16,7 @@ public class GetBalancePeriodByIdQueryHandler : IRequestHandler<GetBalancePeriod
         _nominationsApiClient = nominationsApiClient;
     }
 
-    public async Task<BalancePeriodDto?> Handle(GetBalancePeriodByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<BalancePeriodDto?> Handle(GetBalancePeriodByIdQuery request, CancellationToken cancellationToken)
     {
         var bp = await _repository.GetByIdAsync(request.Id, cancellationToken);
 

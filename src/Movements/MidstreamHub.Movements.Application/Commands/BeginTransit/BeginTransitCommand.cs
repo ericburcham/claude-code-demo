@@ -1,6 +1,6 @@
 namespace MidstreamHub.Movements.Application.Commands.BeginTransit;
 
-using MediatR;
+using Mediator;
 
 public class BeginTransitCommand : IRequest
 {

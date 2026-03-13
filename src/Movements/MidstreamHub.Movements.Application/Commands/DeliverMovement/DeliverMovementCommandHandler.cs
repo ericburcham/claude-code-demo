@@ -1,6 +1,6 @@
 namespace MidstreamHub.Movements.Application.Commands.DeliverMovement;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Movements.Domain.Repositories;
 
 public class DeliverMovementCommandHandler : IRequestHandler<DeliverMovementCommand>
@@ -12,7 +12,7 @@ public class DeliverMovementCommandHandler : IRequestHandler<DeliverMovementComm
         _movementRepository = movementRepository;
     }
 
-    public async Task Handle(DeliverMovementCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(DeliverMovementCommand request, CancellationToken cancellationToken)
     {
         var movement = await _movementRepository.GetByIdAsync(request.MovementId, cancellationToken)
             ?? throw new KeyNotFoundException($"Movement with id '{request.MovementId}' was not found.");
@@ -20,5 +20,7 @@ public class DeliverMovementCommandHandler : IRequestHandler<DeliverMovementComm
         movement.Deliver();
 
         await _movementRepository.UpdateAsync(movement, cancellationToken);
+
+        return Unit.Value;
     }
 }

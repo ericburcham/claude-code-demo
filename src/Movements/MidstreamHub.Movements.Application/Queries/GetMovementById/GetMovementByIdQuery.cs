@@ -1,6 +1,6 @@
 namespace MidstreamHub.Movements.Application.Queries.GetMovementById;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Movements.Application.DTOs;
 
 public class GetMovementByIdQuery : IRequest<MovementDto?>

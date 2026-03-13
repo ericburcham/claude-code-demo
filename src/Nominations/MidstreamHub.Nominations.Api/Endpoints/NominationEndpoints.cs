@@ -1,6 +1,6 @@
 namespace MidstreamHub.Nominations.Api.Endpoints;
 
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using MidstreamHub.Infrastructure.Common;
 using MidstreamHub.Nominations.Application.Commands.CreateNomination;

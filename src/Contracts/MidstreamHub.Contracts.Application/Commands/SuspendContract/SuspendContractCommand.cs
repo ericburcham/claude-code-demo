@@ -1,6 +1,6 @@
 namespace MidstreamHub.Contracts.Application.Commands.SuspendContract;
 
-using MediatR;
+using Mediator;
 
 public class SuspendContractCommand : IRequest
 {

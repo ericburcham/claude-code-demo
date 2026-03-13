@@ -16,8 +16,7 @@ public class MigrationTests
     [OneTimeSetUp]
     public async Task OneTimeSetUp()
     {
-        _sqlContainer = new MsSqlBuilder()
-            .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
+        _sqlContainer = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
             .Build();
 
         await _sqlContainer.StartAsync();

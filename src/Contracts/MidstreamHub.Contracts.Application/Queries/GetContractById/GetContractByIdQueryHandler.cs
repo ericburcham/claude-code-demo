@@ -1,6 +1,6 @@
 namespace MidstreamHub.Contracts.Application.Queries.GetContractById;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Contracts.Application.DTOs;
 using MidstreamHub.Contracts.Domain.Repositories;
 
@@ -20,7 +20,7 @@ public class GetContractByIdQueryHandler : IRequestHandler<GetContractByIdQuery,
         _productRepository = productRepository;
     }
 
-    public async Task<ContractDto?> Handle(GetContractByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<ContractDto?> Handle(GetContractByIdQuery request, CancellationToken cancellationToken)
     {
         var contract = await _contractRepository.GetByIdAsync(request.Id, cancellationToken);
         if (contract is null)

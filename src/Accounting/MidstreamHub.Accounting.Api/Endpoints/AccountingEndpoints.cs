@@ -1,6 +1,6 @@
 namespace MidstreamHub.Accounting.Api.Endpoints;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Accounting.Application.Queries.GetBalancePeriodById;
 using MidstreamHub.Accounting.Application.Queries.GetBalancePeriods;
 using MidstreamHub.Infrastructure.Common;

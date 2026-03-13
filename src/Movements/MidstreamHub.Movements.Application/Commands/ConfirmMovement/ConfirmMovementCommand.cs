@@ -1,6 +1,6 @@
 namespace MidstreamHub.Movements.Application.Commands.ConfirmMovement;
 
-using MediatR;
+using Mediator;
 
 public class ConfirmMovementCommand : IRequest
 {

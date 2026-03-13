@@ -1,6 +1,6 @@
 namespace MidstreamHub.Contracts.Application.Queries.GetContractList;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Contracts.Application.DTOs;
 using MidstreamHub.Contracts.Domain.Enums;
 

@@ -1,6 +1,6 @@
 namespace MidstreamHub.Contracts.Application.Queries.GetCounterpartyList;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Contracts.Application.DTOs;
 using MidstreamHub.Contracts.Domain.Repositories;
 
@@ -13,7 +13,7 @@ public class GetCounterpartyListQueryHandler : IRequestHandler<GetCounterpartyLi
         _counterpartyRepository = counterpartyRepository;
     }
 
-    public async Task<List<CounterpartyDto>> Handle(
+    public async ValueTask<List<CounterpartyDto>> Handle(
         GetCounterpartyListQuery request,
         CancellationToken cancellationToken)
     {

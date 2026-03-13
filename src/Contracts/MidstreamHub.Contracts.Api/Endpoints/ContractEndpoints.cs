@@ -1,6 +1,6 @@
 namespace MidstreamHub.Contracts.Api.Endpoints;
 
-using MediatR;
+using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using MidstreamHub.Contracts.Application.Commands.ActivateContract;
 using MidstreamHub.Contracts.Application.Commands.CreateContract;

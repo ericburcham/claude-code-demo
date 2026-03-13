@@ -1,6 +1,6 @@
 namespace MidstreamHub.Movements.Application.Commands.ConfirmMovement;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Contracts.Messages.Events;
 using MidstreamHub.Movements.Domain.Repositories;
 using NServiceBus;
@@ -18,7 +18,7 @@ public class ConfirmMovementCommandHandler : IRequestHandler<ConfirmMovementComm
         _messageSession = messageSession;
     }
 
-    public async Task Handle(ConfirmMovementCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(ConfirmMovementCommand request, CancellationToken cancellationToken)
     {
         var movement = await _movementRepository.GetByIdAsync(request.MovementId, cancellationToken)
             ?? throw new KeyNotFoundException($"Movement with id '{request.MovementId}' was not found.");
@@ -37,5 +37,7 @@ public class ConfirmMovementCommandHandler : IRequestHandler<ConfirmMovementComm
         };
 
         await _messageSession.Publish(movementConfirmed, cancellationToken);
+
+        return Unit.Value;
     }
 }

@@ -3,8 +3,7 @@
   <ItemGroup>
     <PackageReference Include="Autofac.Extensions.DependencyInjection" />
     <PackageReference Include="FluentValidation" />
-    <PackageReference Include="MediatR" />
-    <PackageReference Include="MediatR.Extensions.Autofac.DependencyInjection" />
+    <PackageReference Include="Mediator.Abstractions" />
     <PackageReference Include="NServiceBus" />
   </ItemGroup>
 

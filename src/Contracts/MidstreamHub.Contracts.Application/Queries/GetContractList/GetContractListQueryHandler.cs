@@ -1,6 +1,6 @@
 namespace MidstreamHub.Contracts.Application.Queries.GetContractList;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Contracts.Application.DTOs;
 using MidstreamHub.Contracts.Domain.Repositories;
 
@@ -20,7 +20,7 @@ public class GetContractListQueryHandler : IRequestHandler<GetContractListQuery,
         _productRepository = productRepository;
     }
 
-    public async Task<List<ContractDto>> Handle(GetContractListQuery request, CancellationToken cancellationToken)
+    public async ValueTask<List<ContractDto>> Handle(GetContractListQuery request, CancellationToken cancellationToken)
     {
         var contracts = await _contractRepository.GetListAsync(request.Status, cancellationToken);
         var counterparties = await _counterpartyRepository.GetAllAsync(cancellationToken);

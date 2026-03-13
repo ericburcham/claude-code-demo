@@ -3,6 +3,7 @@ namespace MidstreamHub.Movements.Api;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using FluentValidation;
+using Mediator;
 using MidstreamHub.Infrastructure.Common;
 using MidstreamHub.Movements.Api.Endpoints;
 using MidstreamHub.Movements.Api.Modules;
@@ -56,6 +57,8 @@ public class Program
 
         // Logging
         builder.Logging.AddJsonConsole();
+
+        builder.Services.AddMediator(options => options.Assemblies = [typeof(MidstreamHub.Movements.Application.MovementsApplicationModule).Assembly]);
 
         var app = builder.Build();
 

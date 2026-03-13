@@ -1,6 +1,6 @@
 namespace MidstreamHub.Nominations.Application.Commands.CreateNomination;
 
-using MediatR;
+using Mediator;
 
 public class CreateNominationCommand : IRequest<Guid>
 {

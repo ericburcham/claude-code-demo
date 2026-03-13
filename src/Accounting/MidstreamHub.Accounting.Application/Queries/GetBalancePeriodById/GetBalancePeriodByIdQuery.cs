@@ -1,6 +1,6 @@
 namespace MidstreamHub.Accounting.Application.Queries.GetBalancePeriodById;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Accounting.Application.DTOs;
 
 public class GetBalancePeriodByIdQuery : IRequest<BalancePeriodDto?>

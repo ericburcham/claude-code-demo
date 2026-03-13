@@ -42,7 +42,7 @@ public class BeginTransitCommandHandlerTests
             MovementId = Guid.NewGuid(),
         };
 
-        Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None));
+        Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None).AsTask());
     }
 
     private static Movement CreateScheduledMovement()

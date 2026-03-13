@@ -1,6 +1,6 @@
 namespace MidstreamHub.Contracts.Application.Commands.SuspendContract;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Contracts.Domain.Repositories;
 
 public class SuspendContractCommandHandler : IRequestHandler<SuspendContractCommand>
@@ -12,7 +12,7 @@ public class SuspendContractCommandHandler : IRequestHandler<SuspendContractComm
         _contractRepository = contractRepository;
     }
 
-    public async Task Handle(SuspendContractCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(SuspendContractCommand request, CancellationToken cancellationToken)
     {
         var contract = await _contractRepository.GetByIdAsync(request.ContractId, cancellationToken)
             ?? throw new KeyNotFoundException($"Contract with id '{request.ContractId}' was not found.");
@@ -20,5 +20,7 @@ public class SuspendContractCommandHandler : IRequestHandler<SuspendContractComm
         contract.Suspend();
 
         await _contractRepository.UpdateAsync(contract, cancellationToken);
+
+        return Unit.Value;
     }
 }

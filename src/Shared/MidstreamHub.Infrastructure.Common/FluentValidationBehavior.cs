@@ -1,10 +1,10 @@
 namespace MidstreamHub.Infrastructure.Common;
 
 using FluentValidation;
-using MediatR;
+using Mediator;
 
 public class FluentValidationBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : notnull
+    where TRequest : notnull, IMessage
 {
     private readonly IEnumerable<IValidator<TRequest>> _validators;
 
@@ -13,14 +13,14 @@ public class FluentValidationBehavior<TRequest, TResponse> : IPipelineBehavior<T
         _validators = validators;
     }
 
-    public async Task<TResponse> Handle(
+    public async ValueTask<TResponse> Handle(
         TRequest request,
-        RequestHandlerDelegate<TResponse> next,
+        MessageHandlerDelegate<TRequest, TResponse> next,
         CancellationToken cancellationToken)
     {
         if (!_validators.Any())
         {
-            return await next();
+            return await next(request, cancellationToken);
         }
 
         var context = new ValidationContext<TRequest>(request);
@@ -38,6 +38,6 @@ public class FluentValidationBehavior<TRequest, TResponse> : IPipelineBehavior<T
             throw new ValidationException(failures);
         }
 
-        return await next();
+        return await next(request, cancellationToken);
     }
 }

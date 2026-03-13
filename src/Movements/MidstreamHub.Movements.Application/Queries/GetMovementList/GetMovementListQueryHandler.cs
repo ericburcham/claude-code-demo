@@ -1,6 +1,6 @@
 namespace MidstreamHub.Movements.Application.Queries.GetMovementList;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Movements.Application.DTOs;
 using MidstreamHub.Movements.Domain.Repositories;
 
@@ -13,7 +13,7 @@ public class GetMovementListQueryHandler : IRequestHandler<GetMovementListQuery,
         _movementRepository = movementRepository;
     }
 
-    public async Task<List<MovementDto>> Handle(GetMovementListQuery request, CancellationToken cancellationToken)
+    public async ValueTask<List<MovementDto>> Handle(GetMovementListQuery request, CancellationToken cancellationToken)
     {
         var movements = await _movementRepository.GetListAsync(request.Status, request.NominationId, cancellationToken);
 

@@ -54,7 +54,7 @@ public class ConfirmMovementCommandHandlerTests
             MeasurementTemperature = 60.0m,
         };
 
-        Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None));
+        Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None).AsTask());
     }
 
     private static Movement CreateDeliveredMovement()

@@ -1,6 +1,6 @@
 namespace MidstreamHub.Movements.Application.Commands.DeliverMovement;
 
-using MediatR;
+using Mediator;
 
 public class DeliverMovementCommand : IRequest
 {

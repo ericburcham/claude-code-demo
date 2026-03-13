@@ -1,6 +1,6 @@
 namespace MidstreamHub.Movements.Application.Queries.GetMovementList;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Movements.Application.DTOs;
 using MidstreamHub.Movements.Domain.Enums;
 

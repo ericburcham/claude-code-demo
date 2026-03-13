@@ -1,6 +1,6 @@
 namespace MidstreamHub.Nominations.Application.Queries.GetNominationList;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Nominations.Application.DTOs;
 using MidstreamHub.Nominations.Domain.Repositories;
 
@@ -13,7 +13,7 @@ public class GetNominationListQueryHandler : IRequestHandler<GetNominationListQu
         _nominationRepository = nominationRepository;
     }
 
-    public async Task<List<NominationDto>> Handle(GetNominationListQuery request, CancellationToken cancellationToken)
+    public async ValueTask<List<NominationDto>> Handle(GetNominationListQuery request, CancellationToken cancellationToken)
     {
         var nominations = await _nominationRepository.GetListAsync(request.Status, request.ContractId, cancellationToken);
 

@@ -58,7 +58,7 @@ public class CreateNominationCommandHandlerTests
             ScheduledDeliveryDate = DateTime.Now.AddDays(7),
         };
 
-        Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None));
+        Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None).AsTask());
     }
 
     [Test]
@@ -80,7 +80,7 @@ public class CreateNominationCommandHandlerTests
             ScheduledDeliveryDate = DateTime.Now.AddDays(7),
         };
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(command, CancellationToken.None));
+        Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(command, CancellationToken.None).AsTask());
     }
 
     [Test]
@@ -102,7 +102,7 @@ public class CreateNominationCommandHandlerTests
             ScheduledDeliveryDate = DateTime.Now.AddDays(7),
         };
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(command, CancellationToken.None));
+        Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(command, CancellationToken.None).AsTask());
     }
 
     private class FakeNominationRepository : INominationRepository

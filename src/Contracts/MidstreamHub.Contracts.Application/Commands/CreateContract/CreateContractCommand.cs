@@ -1,6 +1,6 @@
 namespace MidstreamHub.Contracts.Application.Commands.CreateContract;
 
-using MediatR;
+using Mediator;
 
 public class CreateContractCommand : IRequest<Guid>
 {

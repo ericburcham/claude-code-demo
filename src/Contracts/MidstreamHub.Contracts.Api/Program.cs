@@ -3,6 +3,7 @@ namespace MidstreamHub.Contracts.Api;
 using Autofac;
 using Autofac.Extensions.DependencyInjection;
 using FluentValidation;
+using Mediator;
 using MidstreamHub.Contracts.Api.Endpoints;
 using MidstreamHub.Contracts.Api.Modules;
 using MidstreamHub.Infrastructure.Common;
@@ -53,6 +54,9 @@ public class Program
 
         // Logging
         builder.Logging.AddJsonConsole();
+
+        // Mediator
+        builder.Services.AddMediator(options => options.Assemblies = [typeof(MidstreamHub.Contracts.Application.ContractsApplicationModule).Assembly]);
 
         var app = builder.Build();
 

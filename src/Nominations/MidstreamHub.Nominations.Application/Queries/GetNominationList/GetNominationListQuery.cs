@@ -1,6 +1,6 @@
 namespace MidstreamHub.Nominations.Application.Queries.GetNominationList;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Nominations.Application.DTOs;
 using MidstreamHub.Nominations.Domain.Enums;
 

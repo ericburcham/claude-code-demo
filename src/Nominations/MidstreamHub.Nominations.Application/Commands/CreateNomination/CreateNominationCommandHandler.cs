@@ -1,6 +1,6 @@
 namespace MidstreamHub.Nominations.Application.Commands.CreateNomination;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Contracts.Messages.Events;
 using MidstreamHub.Domain.Common.ValueObjects;
 using MidstreamHub.Nominations.Application.Services;
@@ -24,7 +24,7 @@ public class CreateNominationCommandHandler : IRequestHandler<CreateNominationCo
         _messageSession = messageSession;
     }
 
-    public async Task<Guid> Handle(CreateNominationCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Guid> Handle(CreateNominationCommand request, CancellationToken cancellationToken)
     {
         var contract = await _contractsApiClient.GetContractByIdAsync(request.ContractId, cancellationToken)
             ?? throw new KeyNotFoundException($"Contract with id '{request.ContractId}' was not found.");

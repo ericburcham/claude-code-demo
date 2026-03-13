@@ -1,6 +1,6 @@
 namespace MidstreamHub.Contracts.Application.Commands.CreateContract;
 
-using MediatR;
+using Mediator;
 using MidstreamHub.Contracts.Domain.Entities;
 using MidstreamHub.Contracts.Domain.Enums;
 using MidstreamHub.Contracts.Domain.Repositories;
@@ -22,7 +22,7 @@ public class CreateContractCommandHandler : IRequestHandler<CreateContractComman
         _productRepository = productRepository;
     }
 
-    public async Task<Guid> Handle(CreateContractCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Guid> Handle(CreateContractCommand request, CancellationToken cancellationToken)
     {
         var counterparty = await _counterpartyRepository.GetByIdAsync(request.CounterpartyId, cancellationToken)
             ?? throw new KeyNotFoundException($"Counterparty with id '{request.CounterpartyId}' was not found.");

@@ -61,7 +61,7 @@ public class CreateContractCommandHandlerTests
             UnitOfMeasure = "bbl",
         };
 
-        Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None));
+        Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None).AsTask());
     }
 
     [Test]
@@ -86,7 +86,7 @@ public class CreateContractCommandHandlerTests
             UnitOfMeasure = "bbl",
         };
 
-        Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None));
+        Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None).AsTask());
     }
 
     private class FakeContractRepository : IContractRepository
