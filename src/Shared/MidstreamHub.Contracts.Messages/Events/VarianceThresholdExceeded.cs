@@ -11,4 +11,6 @@ public class VarianceThresholdExceeded : IEvent
     public decimal Variance { get; set; }
 
     public decimal ThresholdPercent { get; set; }
+
+    public decimal VariancePercent { get; set; }
 }

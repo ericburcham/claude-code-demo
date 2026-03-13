@@ -22,15 +22,15 @@ public class ContractRepository : IContractRepository
 
     public async Task AddAsync(Contract entity, CancellationToken cancellationToken = default)
     {
-        entity.CreatedAt = DateTime.UtcNow;
-        entity.UpdatedAt = DateTime.UtcNow;
+        entity.CreatedAt = DateTime.Now;
+        entity.UpdatedAt = DateTime.Now;
         await _dbContext.Contracts.AddAsync(entity, cancellationToken);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }
 
     public async Task UpdateAsync(Contract entity, CancellationToken cancellationToken = default)
     {
-        entity.UpdatedAt = DateTime.UtcNow;
+        entity.UpdatedAt = DateTime.Now;
         _dbContext.Contracts.Update(entity);
         await _dbContext.SaveChangesAsync(cancellationToken);
     }

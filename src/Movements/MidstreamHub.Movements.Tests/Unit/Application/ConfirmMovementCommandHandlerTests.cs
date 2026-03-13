@@ -71,7 +71,7 @@ public class ConfirmMovementCommandHandlerTests
             contractRef,
             productCode,
             volume,
-            DateTime.UtcNow.AddDays(1),
+            DateTime.Now.AddDays(1),
             "Receipt-A",
             "Delivery-B");
 

@@ -19,7 +19,7 @@ public class NominationFulfillmentSagaTests
 
         var nominationId = Guid.NewGuid();
         var contractId = Guid.NewGuid();
-        var nominationDate = DateTime.UtcNow;
+        var nominationDate = DateTime.Now;
 
         var result = await saga.Handle(new NominationSubmitted
         {
@@ -57,7 +57,7 @@ public class NominationFulfillmentSagaTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            NominationDate = DateTime.UtcNow,
+            NominationDate = DateTime.Now,
         });
 
         Assert.That(result.SagaDataSnapshot.NominationId, Is.EqualTo(nominationId));
@@ -84,7 +84,7 @@ public class NominationFulfillmentSagaTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            NominationDate = DateTime.UtcNow,
+            NominationDate = DateTime.Now,
         });
 
         var result = await saga.Handle(new MovementScheduled
@@ -112,10 +112,220 @@ public class NominationFulfillmentSagaTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            NominationDate = DateTime.UtcNow,
+            NominationDate = DateTime.Now,
         });
 
         Assert.That(result.SagaDataSnapshot.NominationId, Is.EqualTo(nominationId));
         Assert.That(result.Completed, Is.False);
+    }
+
+    [Test]
+    public async Task Handle_NominationSubmitted_StoresScheduledDate()
+    {
+        var saga = new TestableSaga<NominationFulfillmentSaga, NominationFulfillmentSagaData>(
+            () => new NominationFulfillmentSaga(NullLogger<NominationFulfillmentSaga>.Instance));
+
+        var nominationDate = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Local);
+
+        var result = await saga.Handle(new NominationSubmitted
+        {
+            NominationId = Guid.NewGuid(),
+            ContractId = Guid.NewGuid(),
+            ProductCode = "C3",
+            NominatedVolume = 1000m,
+            UnitOfMeasure = "bbl",
+            NominationDate = nominationDate,
+        });
+
+        Assert.That(result.SagaDataSnapshot.ScheduledDate, Is.EqualTo(nominationDate));
+    }
+
+    [Test]
+    public async Task Handle_MovementConfirmed_SendsReconcileVolumesCommand()
+    {
+        var saga = new TestableSaga<NominationFulfillmentSaga, NominationFulfillmentSagaData>(
+            () => new NominationFulfillmentSaga(NullLogger<NominationFulfillmentSaga>.Instance));
+
+        var nominationId = Guid.NewGuid();
+        var movementId = Guid.NewGuid();
+        var nominationDate = new DateTime(2026, 3, 15, 0, 0, 0, DateTimeKind.Local);
+        var measurementTimestamp = new DateTime(2026, 3, 16, 12, 0, 0, DateTimeKind.Local);
+
+        await saga.Handle(new NominationSubmitted
+        {
+            NominationId = nominationId,
+            ContractId = Guid.NewGuid(),
+            ProductCode = "C3",
+            NominatedVolume = 1000m,
+            UnitOfMeasure = "bbl",
+            NominationDate = nominationDate,
+        });
+
+        await saga.Handle(new MovementScheduled { MovementId = movementId, NominationId = nominationId });
+
+        var result = await saga.Handle(new MovementConfirmed
+        {
+            MovementId = movementId,
+            NominationId = nominationId,
+            ActualVolume = 985m,
+            UnitOfMeasure = "bbl",
+            MeasurementTimestamp = measurementTimestamp,
+        });
+
+        var cmd = result.FindSentMessage<ReconcileVolumes>();
+        Assert.That(cmd, Is.Not.Null);
+        Assert.That(cmd!.MovementId, Is.EqualTo(movementId));
+        Assert.That(cmd.NominationId, Is.EqualTo(nominationId));
+        Assert.That(cmd.PlannedVolume, Is.EqualTo(1000m));
+        Assert.That(cmd.ActualVolume, Is.EqualTo(985m));
+        Assert.That(cmd.UnitOfMeasure, Is.EqualTo("bbl"));
+        Assert.That(cmd.PeriodStart, Is.EqualTo(nominationDate));
+        Assert.That(cmd.PeriodEnd, Is.EqualTo(measurementTimestamp));
+        Assert.That(result.SagaDataSnapshot.Status, Is.EqualTo("AwaitingReconciliation"));
+    }
+
+    [Test]
+    public async Task Handle_VolumesReconciled_PublishesNominationCompletedAndMarksSagaComplete()
+    {
+        var saga = new TestableSaga<NominationFulfillmentSaga, NominationFulfillmentSagaData>(
+            () => new NominationFulfillmentSaga(NullLogger<NominationFulfillmentSaga>.Instance));
+
+        var nominationId = Guid.NewGuid();
+
+        await saga.Handle(new NominationSubmitted
+        {
+            NominationId = nominationId,
+            ContractId = Guid.NewGuid(),
+            ProductCode = "C3",
+            NominatedVolume = 1000m,
+            UnitOfMeasure = "bbl",
+            NominationDate = DateTime.Now,
+        });
+
+        await saga.Handle(new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = nominationId });
+
+        await saga.Handle(new MovementConfirmed
+        {
+            MovementId = Guid.NewGuid(),
+            NominationId = nominationId,
+            ActualVolume = 995m,
+            UnitOfMeasure = "bbl",
+            MeasurementTimestamp = DateTime.Now,
+        });
+
+        var result = await saga.Handle(new VolumesReconciled
+        {
+            BalancePeriodId = Guid.NewGuid(),
+            NominationId = nominationId,
+            Variance = -5m,
+            VariancePercent = -0.5m,
+        });
+
+        var evt = result.FindPublishedMessage<NominationCompleted>();
+        Assert.That(evt, Is.Not.Null);
+        Assert.That(evt!.NominationId, Is.EqualTo(nominationId));
+        Assert.That(result.Completed, Is.True);
+        Assert.That(result.SagaDataSnapshot.Status, Is.EqualTo("Completed"));
+    }
+
+    [Test]
+    public async Task Handle_VarianceThresholdExceeded_SendsInitiateBalanceAdjustment()
+    {
+        var saga = new TestableSaga<NominationFulfillmentSaga, NominationFulfillmentSagaData>(
+            () => new NominationFulfillmentSaga(NullLogger<NominationFulfillmentSaga>.Instance));
+
+        var nominationId = Guid.NewGuid();
+        var balancePeriodId = Guid.NewGuid();
+
+        await saga.Handle(new NominationSubmitted
+        {
+            NominationId = nominationId,
+            ContractId = Guid.NewGuid(),
+            ProductCode = "C3",
+            NominatedVolume = 1000m,
+            UnitOfMeasure = "bbl",
+            NominationDate = DateTime.Now,
+        });
+
+        await saga.Handle(new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = nominationId });
+
+        await saga.Handle(new MovementConfirmed
+        {
+            MovementId = Guid.NewGuid(),
+            NominationId = nominationId,
+            ActualVolume = 900m,
+            UnitOfMeasure = "bbl",
+            MeasurementTimestamp = DateTime.Now,
+        });
+
+        var result = await saga.Handle(new VarianceThresholdExceeded
+        {
+            BalancePeriodId = balancePeriodId,
+            NominationId = nominationId,
+            Variance = -100m,
+            ThresholdPercent = 2.0m,
+            VariancePercent = -10.0m,
+        });
+
+        var cmd = result.FindSentMessage<InitiateBalanceAdjustment>();
+        Assert.That(cmd, Is.Not.Null);
+        Assert.That(cmd!.BalancePeriodId, Is.EqualTo(balancePeriodId));
+        Assert.That(cmd.VarianceVolume, Is.EqualTo(-100m));
+        Assert.That(cmd.Reason, Does.Contain("-10.00%"));
+        Assert.That(cmd.Reason, Does.Contain("2.00%"));
+        Assert.That(result.SagaDataSnapshot.BalancePeriodId, Is.EqualTo(balancePeriodId));
+        Assert.That(result.SagaDataSnapshot.Status, Is.EqualTo("AdjustmentRequired"));
+    }
+
+    [Test]
+    public async Task Handle_BalanceAdjustmentCompleted_PublishesNominationCompletedAndMarksSagaComplete()
+    {
+        var saga = new TestableSaga<NominationFulfillmentSaga, NominationFulfillmentSagaData>(
+            () => new NominationFulfillmentSaga(NullLogger<NominationFulfillmentSaga>.Instance));
+
+        var nominationId = Guid.NewGuid();
+
+        await saga.Handle(new NominationSubmitted
+        {
+            NominationId = nominationId,
+            ContractId = Guid.NewGuid(),
+            ProductCode = "C3",
+            NominatedVolume = 1000m,
+            UnitOfMeasure = "bbl",
+            NominationDate = DateTime.Now,
+        });
+
+        await saga.Handle(new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = nominationId });
+
+        await saga.Handle(new MovementConfirmed
+        {
+            MovementId = Guid.NewGuid(),
+            NominationId = nominationId,
+            ActualVolume = 900m,
+            UnitOfMeasure = "bbl",
+            MeasurementTimestamp = DateTime.Now,
+        });
+
+        await saga.Handle(new VarianceThresholdExceeded
+        {
+            BalancePeriodId = Guid.NewGuid(),
+            NominationId = nominationId,
+            Variance = -100m,
+            ThresholdPercent = 2.0m,
+            VariancePercent = -10.0m,
+        });
+
+        var result = await saga.Handle(new BalanceAdjustmentCompleted
+        {
+            BalancePeriodId = Guid.NewGuid(),
+            NominationId = nominationId,
+            AdjustmentVolume = -100m,
+        });
+
+        var evt = result.FindPublishedMessage<NominationCompleted>();
+        Assert.That(evt, Is.Not.Null);
+        Assert.That(evt!.NominationId, Is.EqualTo(nominationId));
+        Assert.That(result.Completed, Is.True);
+        Assert.That(result.SagaDataSnapshot.Status, Is.EqualTo("Completed"));
     }
 }

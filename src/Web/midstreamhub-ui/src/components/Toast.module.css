@@ -20,21 +20,21 @@
 }
 
 .success {
-  background: var(--navy-700);
+  background: var(--surface-card);
   border: 1px solid var(--green-500);
-  color: var(--green-400);
+  color: var(--green-500);
 }
 
 .error {
-  background: var(--navy-700);
+  background: var(--surface-card);
   border: 1px solid var(--red-500);
-  color: var(--red-400);
+  color: var(--red-500);
 }
 
 .info {
-  background: var(--navy-700);
+  background: var(--surface-card);
   border: 1px solid var(--blue-500);
-  color: var(--blue-400);
+  color: var(--blue-500);
 }
 
 .enter {

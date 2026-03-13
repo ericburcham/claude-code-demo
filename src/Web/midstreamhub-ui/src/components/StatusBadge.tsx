@@ -1,4 +1,4 @@
-import type { ContractStatus, NominationStatus } from '../types';
+import type { ContractStatus, NominationStatus, MovementStatus, BalancePeriodStatus } from '../types';
 import styles from './StatusBadge.module.css';
 
 const statusColors: Record<string, string> = {
@@ -11,17 +11,21 @@ const statusColors: Record<string, string> = {
   InProgress: 'orange',
   Completed: 'green',
   Rejected: 'red',
+  InTransit: 'purple',
+  Delivered: 'orange',
+  Confirmed: 'green',
 };
 
 interface Props {
-  status: ContractStatus | NominationStatus;
+  status: ContractStatus | NominationStatus | MovementStatus | BalancePeriodStatus;
+  colorOverrides?: Record<string, string>;
 }
 
-export default function StatusBadge({ status }: Props) {
-  const color = statusColors[status] || 'gray';
+export default function StatusBadge({ status, colorOverrides }: Props) {
+  const color = (colorOverrides ? { ...statusColors, ...colorOverrides } : statusColors)[status] || 'gray';
   return (
     <span className={`${styles.badge} ${styles[color]}`}>
-      {status.replace('InProgress', 'In Progress')}
+      {status.replace('InProgress', 'In Progress').replace('InTransit', 'In Transit')}
     </span>
   );
 }

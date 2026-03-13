@@ -3,7 +3,9 @@ namespace MidstreamHub.Movements.Api.Endpoints;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using MidstreamHub.Infrastructure.Common;
+using MidstreamHub.Movements.Application.Commands.BeginTransit;
 using MidstreamHub.Movements.Application.Commands.ConfirmMovement;
+using MidstreamHub.Movements.Application.Commands.DeliverMovement;
 using MidstreamHub.Movements.Application.Queries.GetMovementById;
 using MidstreamHub.Movements.Application.Queries.GetMovementList;
 using MidstreamHub.Movements.Domain.Enums;
@@ -32,6 +34,18 @@ public static class MovementEndpoints
             return result is not null
                 ? Results.Ok(result)
                 : Results.NotFound(ProblemDetailsFactory.CreateNotFound("Movement", id));
+        });
+
+        group.MapPut("/{id:guid}/begin-transit", async (Guid id, IMediator mediator) =>
+        {
+            await mediator.Send(new BeginTransitCommand { MovementId = id });
+            return Results.NoContent();
+        });
+
+        group.MapPut("/{id:guid}/deliver", async (Guid id, IMediator mediator) =>
+        {
+            await mediator.Send(new DeliverMovementCommand { MovementId = id });
+            return Results.NoContent();
         });
 
         group.MapPut("/{id:guid}/confirm", async (Guid id, ConfirmMovementCommand command, IMediator mediator) =>

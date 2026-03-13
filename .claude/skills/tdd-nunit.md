@@ -8,6 +8,7 @@
 ## Test Categories
 - `[Category("Unit")]` for pure logic tests
 - `[Category("Integration")]` for tests requiring TestContainers
+- **Always run `nuke` (default target: `AllTests`) to execute both categories**
 
 ## TestContainers Usage
 - SQL Server: `new MsSqlContainer("mcr.microsoft.com/mssql/server:2022-latest")`

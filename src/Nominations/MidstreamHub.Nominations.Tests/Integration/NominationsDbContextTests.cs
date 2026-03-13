@@ -61,10 +61,10 @@ public class NominationsDbContextTests
             contractRef,
             productCode,
             volume,
-            DateTime.UtcNow,
-            DateTime.UtcNow.AddDays(7));
-        nomination.CreatedAt = DateTime.UtcNow;
-        nomination.UpdatedAt = DateTime.UtcNow;
+            DateTime.Now,
+            DateTime.Now.AddDays(7));
+        nomination.CreatedAt = DateTime.Now;
+        nomination.UpdatedAt = DateTime.Now;
 
         _dbContext.Nominations.Add(nomination);
         await _dbContext.SaveChangesAsync();

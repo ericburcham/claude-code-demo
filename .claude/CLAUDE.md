@@ -133,3 +133,4 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 - Integration tests: use TestContainers for SQL Server and RabbitMQ
 - Fluent Migrator migrations: tested by applying to a TestContainers SQL Server instance
 - Test project per SOR: `MidstreamHub.{SorName}.Tests`
+- **Running tests**: Always use `nuke` (or `nuke AllTests`) to run the full test suite (unit + integration). Do NOT use `nuke Test` alone — that only runs unit tests. The default Nuke target is `AllTests`.

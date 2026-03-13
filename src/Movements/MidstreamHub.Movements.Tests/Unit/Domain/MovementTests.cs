@@ -148,7 +148,7 @@ public class MovementTests
             contractRef,
             productCode,
             volume,
-            DateTime.UtcNow.AddDays(1),
+            DateTime.Now.AddDays(1),
             "Receipt-A",
             "Delivery-B");
     }

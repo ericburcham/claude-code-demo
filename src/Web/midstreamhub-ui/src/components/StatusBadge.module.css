@@ -20,43 +20,43 @@
 }
 
 .gray {
-  background: rgba(148, 163, 184, 0.12);
-  color: #94a3b8;
+  background: rgba(100, 116, 139, 0.1);
+  color: #64748b;
 }
 .gray::before { background: #94a3b8; }
 
 .green {
-  background: rgba(16, 185, 129, 0.12);
-  color: #34d399;
+  background: rgba(5, 150, 105, 0.1);
+  color: #059669;
 }
 .green::before { background: #10b981; }
 
 .amber {
-  background: rgba(245, 158, 11, 0.12);
-  color: #fbbf24;
+  background: rgba(217, 119, 6, 0.1);
+  color: #b45309;
 }
-.amber::before { background: #f59e0b; }
+.amber::before { background: #d97706; }
 
 .red {
-  background: rgba(224, 62, 45, 0.12);
-  color: #f87171;
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
 }
-.red::before { background: #e03e2d; }
+.red::before { background: #dc2626; }
 
 .blue {
-  background: rgba(20, 111, 248, 0.12);
-  color: #3d8bfa;
+  background: rgba(20, 111, 248, 0.1);
+  color: #146FF8;
 }
 .blue::before { background: #146FF8; }
 
 .purple {
-  background: rgba(139, 92, 246, 0.12);
-  color: #a78bfa;
+  background: rgba(124, 58, 237, 0.1);
+  color: #7c3aed;
 }
-.purple::before { background: #8b5cf6; }
+.purple::before { background: #7c3aed; }
 
 .orange {
-  background: rgba(249, 115, 22, 0.12);
-  color: #fb923c;
+  background: rgba(234, 88, 12, 0.1);
+  color: #ea580c;
 }
-.orange::before { background: #f97316; }
+.orange::before { background: #ea580c; }

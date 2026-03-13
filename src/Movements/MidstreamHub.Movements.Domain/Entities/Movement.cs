@@ -94,7 +94,7 @@ public class Movement : AggregateRoot<Guid>
         ActualVolume = new Volume(actualVolume, ScheduledVolume.UnitOfMeasure);
         MeasurementGravity = gravity;
         MeasurementTemperature = temperature;
-        ConfirmedDate = DateTime.UtcNow;
+        ConfirmedDate = DateTime.Now;
         Status = MovementStatus.Confirmed;
     }
 

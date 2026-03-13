@@ -102,7 +102,7 @@ public class NominationTests
             contractRef,
             productCode,
             volume,
-            DateTime.UtcNow,
-            DateTime.UtcNow.AddDays(7));
+            DateTime.Now,
+            DateTime.Now.AddDays(7));
     }
 }

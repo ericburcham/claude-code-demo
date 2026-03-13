@@ -20,7 +20,7 @@ public class CreateNominationCommandValidator : AbstractValidator<CreateNominati
 
         RuleFor(x => x.ScheduledDeliveryDate)
             .NotEmpty()
-            .GreaterThan(DateTime.UtcNow.Date)
-            .WithMessage("ScheduledDeliveryDate must be in the future.");
+            .GreaterThanOrEqualTo(DateTime.Now.Date)
+            .WithMessage("ScheduledDeliveryDate must be today or in the future.");
     }
 }

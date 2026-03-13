@@ -29,7 +29,7 @@ public class CreateNominationCommandHandlerTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            ScheduledDeliveryDate = DateTime.UtcNow.AddDays(7),
+            ScheduledDeliveryDate = DateTime.Now.AddDays(7),
         };
 
         var result = await handler.Handle(command, CancellationToken.None);
@@ -55,7 +55,7 @@ public class CreateNominationCommandHandlerTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            ScheduledDeliveryDate = DateTime.UtcNow.AddDays(7),
+            ScheduledDeliveryDate = DateTime.Now.AddDays(7),
         };
 
         Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(command, CancellationToken.None));
@@ -77,7 +77,7 @@ public class CreateNominationCommandHandlerTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            ScheduledDeliveryDate = DateTime.UtcNow.AddDays(7),
+            ScheduledDeliveryDate = DateTime.Now.AddDays(7),
         };
 
         Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(command, CancellationToken.None));
@@ -99,7 +99,7 @@ public class CreateNominationCommandHandlerTests
             ProductCode = "C3",
             NominatedVolume = 1000m,
             UnitOfMeasure = "bbl",
-            ScheduledDeliveryDate = DateTime.UtcNow.AddDays(7),
+            ScheduledDeliveryDate = DateTime.Now.AddDays(7),
         };
 
         Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(command, CancellationToken.None));

@@ -75,8 +75,8 @@
 }
 
 .navItemActive {
-  background: rgba(20, 111, 248, 0.12);
-  color: var(--blue-400);
+  background: rgba(20, 111, 248, 0.08);
+  color: var(--blue-500);
 }
 
 .navItemActive .navIcon {
