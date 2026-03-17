@@ -6,46 +6,19 @@ using MidstreamHub.Movements.Domain.Enums;
 
 public class Movement : AggregateRoot<Guid>
 {
-    public Movement(
-        Guid id,
-        string movementNumber,
-        Guid nominationId,
-        ContractReference contractReference,
-        ProductCode productCode,
-        Volume scheduledVolume,
-        DateTime scheduledDate,
-        string receiptPoint,
-        string deliveryPoint)
-    {
-        Id = id;
-        MovementNumber = movementNumber;
-        NominationId = nominationId;
-        ContractReference = contractReference;
-        ProductCode = productCode;
-        ScheduledVolume = scheduledVolume;
-        ScheduledDate = scheduledDate;
-        ReceiptPoint = receiptPoint;
-        DeliveryPoint = deliveryPoint;
-        Status = MovementStatus.Scheduled;
-    }
+    public string MovementNumber { get; init; } = string.Empty;
 
-    private Movement()
-    {
-    }
+    public Guid NominationId { get; init; }
 
-    public string MovementNumber { get; private set; } = string.Empty;
+    public ContractReference ContractReference { get; init; } = null!;
 
-    public Guid NominationId { get; private set; }
+    public ProductCode ProductCode { get; init; } = null!;
 
-    public ContractReference ContractReference { get; private set; } = null!;
-
-    public ProductCode ProductCode { get; private set; } = null!;
-
-    public Volume ScheduledVolume { get; private set; } = null!;
+    public Volume ScheduledVolume { get; init; } = null!;
 
     public Volume? ActualVolume { get; private set; }
 
-    public DateTime ScheduledDate { get; private set; }
+    public DateTime ScheduledDate { get; init; }
 
     public DateTime? ConfirmedDate { get; private set; }
 
@@ -53,9 +26,9 @@ public class Movement : AggregateRoot<Guid>
 
     public decimal? MeasurementTemperature { get; private set; }
 
-    public string ReceiptPoint { get; private set; } = string.Empty;
+    public string ReceiptPoint { get; init; } = string.Empty;
 
-    public string DeliveryPoint { get; private set; } = string.Empty;
+    public string DeliveryPoint { get; init; } = string.Empty;
 
     public MovementStatus Status { get; private set; }
 

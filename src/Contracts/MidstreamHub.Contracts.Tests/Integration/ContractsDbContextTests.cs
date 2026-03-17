@@ -50,24 +50,32 @@ public class ContractsDbContextTests
     [Test]
     public async Task CanSaveAndRetrieveContract()
     {
-        var counterparty = new Counterparty(Guid.NewGuid(), "ACME Corp", "ACME", true);
-        counterparty.CreatedAt = DateTime.Now;
-        counterparty.UpdatedAt = DateTime.Now;
+        var counterparty = new Counterparty
+        {
+            Id = Guid.NewGuid(),
+            Name = "ACME Corp",
+            ShortCode = "ACME",
+            IsActive = true,
+            CreatedAt = DateTime.Now,
+            UpdatedAt = DateTime.Now,
+        };
         _dbContext.Counterparties.Add(counterparty);
         await _dbContext.SaveChangesAsync();
 
         var volume = new Volume(1000m, new UnitOfMeasure("bbl", "Barrels", 1.0m));
-        var contract = new Contract(
-            Guid.NewGuid(),
-            "CTR-2025-001",
-            counterparty.Id,
-            "C3",
-            ContractType.Supply,
-            new DateTime(2025, 1, 1),
-            new DateTime(2025, 12, 31),
-            volume);
-        contract.CreatedAt = DateTime.Now;
-        contract.UpdatedAt = DateTime.Now;
+        var contract = new Contract
+        {
+            Id = Guid.NewGuid(),
+            ContractNumber = "CTR-2025-001",
+            CounterpartyId = counterparty.Id,
+            ProductCode = "C3",
+            ContractType = ContractType.Supply,
+            EffectiveDate = new DateTime(2025, 1, 1),
+            ExpirationDate = new DateTime(2025, 12, 31),
+            MaxVolume = volume,
+            CreatedAt = DateTime.Now,
+            UpdatedAt = DateTime.Now,
+        };
 
         _dbContext.Contracts.Add(contract);
         await _dbContext.SaveChangesAsync();

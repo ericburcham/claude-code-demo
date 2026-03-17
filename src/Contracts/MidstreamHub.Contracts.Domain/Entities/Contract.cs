@@ -6,44 +6,19 @@ using MidstreamHub.Domain.Common.ValueObjects;
 
 public class Contract : AggregateRoot<Guid>
 {
-    public Contract(
-        Guid id,
-        string contractNumber,
-        Guid counterpartyId,
-        string productCode,
-        ContractType contractType,
-        DateTime effectiveDate,
-        DateTime expirationDate,
-        Volume maxVolume)
-    {
-        Id = id;
-        ContractNumber = contractNumber;
-        CounterpartyId = counterpartyId;
-        ProductCode = productCode;
-        ContractType = contractType;
-        EffectiveDate = effectiveDate;
-        ExpirationDate = expirationDate;
-        MaxVolume = maxVolume;
-        Status = ContractStatus.Draft;
-    }
+    public string ContractNumber { get; init; } = string.Empty;
 
-    private Contract()
-    {
-    }
+    public Guid CounterpartyId { get; init; }
 
-    public string ContractNumber { get; private set; } = string.Empty;
+    public string ProductCode { get; init; } = string.Empty;
 
-    public Guid CounterpartyId { get; private set; }
+    public ContractType ContractType { get; init; }
 
-    public string ProductCode { get; private set; } = string.Empty;
+    public DateTime EffectiveDate { get; init; }
 
-    public ContractType ContractType { get; private set; }
+    public DateTime ExpirationDate { get; init; }
 
-    public DateTime EffectiveDate { get; private set; }
-
-    public DateTime ExpirationDate { get; private set; }
-
-    public Volume MaxVolume { get; private set; } = null!;
+    public Volume MaxVolume { get; init; } = null!;
 
     public ContractStatus Status { get; private set; }
 

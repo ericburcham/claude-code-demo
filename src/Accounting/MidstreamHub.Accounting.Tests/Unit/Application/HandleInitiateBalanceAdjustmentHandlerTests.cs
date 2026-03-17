@@ -30,15 +30,19 @@ public class HandleInitiateBalanceAdjustmentHandlerTests
     [Test]
     public async Task Handle_ValidAdjustment_AppliesAndPublishesEvent()
     {
-        var balancePeriod = new BalancePeriod(
-            Guid.NewGuid(),
-            DateTime.Now.AddDays(-1),
-            DateTime.Now,
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            1000m,
-            900m,
-            "bbl");
+        var balancePeriod = new BalancePeriod
+        {
+            Id = Guid.NewGuid(),
+            PeriodStart = DateTime.Now.AddDays(-1),
+            PeriodEnd = DateTime.Now,
+            NominationId = Guid.NewGuid(),
+            MovementId = Guid.NewGuid(),
+            PlannedVolumeAmount = 1000m,
+            ActualVolumeAmount = 900m,
+            UnitOfMeasure = "bbl",
+            Variance = -100m,
+            VariancePercent = -10.0m,
+        };
         balancePeriod.Reconcile(2.0m);
 
         _repository.GetByIdAsync(balancePeriod.Id, Arg.Any<CancellationToken>())

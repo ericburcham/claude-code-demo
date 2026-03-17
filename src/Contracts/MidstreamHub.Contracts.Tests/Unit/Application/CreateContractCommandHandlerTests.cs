@@ -129,7 +129,7 @@ public class CreateContractCommandHandlerTests
             if (_existingId.HasValue && id == _existingId.Value)
             {
                 return Task.FromResult<Counterparty?>(
-                    new Counterparty(_existingId.Value, "ACME Corp", "ACME", true));
+                    new Counterparty { Id = _existingId.Value, Name = "ACME Corp", ShortCode = "ACME", IsActive = true });
             }
 
             return Task.FromResult<Counterparty?>(null);
@@ -173,7 +173,7 @@ public class CreateContractCommandHandlerTests
             if (code == "C3")
             {
                 return Task.FromResult<Product?>(
-                    new Product(Guid.NewGuid(), "C3", "Propane", "bbl", 0.5077m));
+                    new Product { Id = Guid.NewGuid(), Code = "C3", Name = "Propane", DefaultUnitOfMeasure = "bbl", ApiGravity = 0.5077m });
             }
 
             return Task.FromResult<Product?>(null);

@@ -58,8 +58,13 @@ public class ContractsDataSeeder
                 continue;
             }
 
-            var product = new Product(Guid.NewGuid(), code, name, uom, apiGravity)
+            var product = new Product
             {
+                Id = Guid.NewGuid(),
+                Code = code,
+                Name = name,
+                DefaultUnitOfMeasure = uom,
+                ApiGravity = apiGravity,
                 CreatedAt = now,
                 UpdatedAt = now,
             };
@@ -92,8 +97,12 @@ public class ContractsDataSeeder
                 continue;
             }
 
-            var counterparty = new Counterparty(Guid.NewGuid(), name, shortCode, true)
+            var counterparty = new Counterparty
             {
+                Id = Guid.NewGuid(),
+                Name = name,
+                ShortCode = shortCode,
+                IsActive = true,
                 CreatedAt = now,
                 UpdatedAt = now,
             };
@@ -137,16 +146,16 @@ public class ContractsDataSeeder
                 continue;
             }
 
-            var contract = new Contract(
-                id,
-                number,
-                counterparty.Id,
-                productCode,
-                type,
-                new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Local),
-                new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Local),
-                new Volume(50_000m, new UnitOfMeasure("bbl", "Barrels", 1.0m)))
+            var contract = new Contract
             {
+                Id = id,
+                ContractNumber = number,
+                CounterpartyId = counterparty.Id,
+                ProductCode = productCode,
+                ContractType = type,
+                EffectiveDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Local),
+                ExpirationDate = new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Local),
+                MaxVolume = new Volume(50_000m, new UnitOfMeasure("bbl", "Barrels", 1.0m)),
                 CreatedAt = now,
                 UpdatedAt = now,
             };

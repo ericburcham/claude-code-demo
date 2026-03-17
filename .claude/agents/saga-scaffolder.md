@@ -66,6 +66,7 @@ For the NServiceBus MS SQL Server Scripts, the latest documentation is always av
 - Handler file: `src/{TargetService}/MidstreamHub.{TargetService}.Application/Handlers/{HandlerName}.cs`
 - Handler should implement `IHandleMessages<TCommand>`
 - After processing, the handler should publish the corresponding completion event
+- **When handlers create domain entities, use object initializer syntax (NEVER parameterized constructors)**
 
 ### 7. Verify build
 - Run `dotnet build src/MidstreamHub.sln` to verify everything compiles

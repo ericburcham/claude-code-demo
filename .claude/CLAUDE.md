@@ -34,6 +34,34 @@ microservice system using .NET 10, NServiceBus, and a React frontend.
 | Frontend | Vite + React + TypeScript |
 | Package Mgmt | Central package management (Directory.Packages.props) |
 
+## Domain Entity & Aggregate Construction — MANDATORY
+
+**NEVER use parameterized constructors on domain entities, aggregate roots, or value objects.** This is an absolute rule with zero exceptions.
+
+- All domain entities, aggregates, and aggregate roots MUST use the **implicit default (parameterless) constructor + object initializer syntax**
+- Properties set only at creation time use `init` setters
+- Properties modified by domain methods use `private set`
+- Status properties use `private set` — their default enum value (position 0) represents the initial state
+- Variance/computed properties that are set once at creation use `init`
+- EF Core materializes entities using the parameterless constructor and sets properties via backing fields
+
+**Correct:**
+```csharp
+var entity = new MyEntity
+{
+    Id = Guid.NewGuid(),
+    Name = "example",
+    CreatedDate = DateTime.Now,
+};
+```
+
+**WRONG — never do this:**
+```csharp
+var entity = new MyEntity(Guid.NewGuid(), "example", DateTime.Now);
+```
+
+This applies everywhere: handlers, seeders, tests, helpers — every call site that creates a domain object.
+
 ## Coding Standards
 
 - All code MUST pass StyleCop analysis using the ruleset at `src/StyleCopAnalyzers.ruleset`

@@ -4,24 +4,11 @@ using MidstreamHub.Domain.Common;
 
 public class Product : EntityBase<Guid>
 {
-    public Product(Guid id, string code, string name, string defaultUnitOfMeasure, decimal apiGravity)
-    {
-        Id = id;
-        Code = code;
-        Name = name;
-        DefaultUnitOfMeasure = defaultUnitOfMeasure;
-        ApiGravity = apiGravity;
-    }
+    public string Code { get; init; } = string.Empty;
 
-    private Product()
-    {
-    }
+    public string Name { get; init; } = string.Empty;
 
-    public string Code { get; private set; } = string.Empty;
+    public string DefaultUnitOfMeasure { get; init; } = string.Empty;
 
-    public string Name { get; private set; } = string.Empty;
-
-    public string DefaultUnitOfMeasure { get; private set; } = string.Empty;
-
-    public decimal ApiGravity { get; private set; }
+    public decimal ApiGravity { get; init; }
 }

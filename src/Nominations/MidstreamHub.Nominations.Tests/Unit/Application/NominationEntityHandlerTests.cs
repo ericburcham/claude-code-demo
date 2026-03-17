@@ -160,14 +160,16 @@ public class NominationEntityHandlerTests
 
     private static Nomination CreateNomination(NominationStatus status)
     {
-        var nomination = new Nomination(
-            Guid.NewGuid(),
-            "NOM-001",
-            new ContractReference(Guid.NewGuid(), "CTR-001"),
-            new ProductCode("C3", "Propane", "bbl"),
-            new Volume(1000m, new UnitOfMeasure("bbl", "Barrels", 1.0m)),
-            DateTime.Now,
-            DateTime.Now.AddDays(1));
+        var nomination = new Nomination
+        {
+            Id = Guid.NewGuid(),
+            NominationNumber = "NOM-001",
+            ContractReference = new ContractReference(Guid.NewGuid(), "CTR-001"),
+            ProductCode = new ProductCode("C3", "Propane", "bbl"),
+            NominatedVolume = new Volume(1000m, new UnitOfMeasure("bbl", "Barrels", 1.0m)),
+            NominationDate = DateTime.Now,
+            ScheduledDeliveryDate = DateTime.Now.AddDays(1),
+        };
 
         // Advance the state machine to the desired status
         if (status >= NominationStatus.Scheduled)

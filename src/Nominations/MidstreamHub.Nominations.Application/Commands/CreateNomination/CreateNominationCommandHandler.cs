@@ -48,14 +48,16 @@ public class CreateNominationCommandHandler : IRequestHandler<CreateNominationCo
 
         var nominationNumber = $"NOM-{DateTime.Now:yyyy}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
 
-        var nomination = new Nomination(
-            Guid.NewGuid(),
-            nominationNumber,
-            contractReference,
-            productCode,
-            volume,
-            DateTime.Now,
-            request.ScheduledDeliveryDate);
+        var nomination = new Nomination
+        {
+            Id = Guid.NewGuid(),
+            NominationNumber = nominationNumber,
+            ContractReference = contractReference,
+            ProductCode = productCode,
+            NominatedVolume = volume,
+            NominationDate = DateTime.Now,
+            ScheduledDeliveryDate = request.ScheduledDeliveryDate,
+        };
 
         await _nominationRepository.AddAsync(nomination, cancellationToken);
 

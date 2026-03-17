@@ -4,21 +4,9 @@ using MidstreamHub.Domain.Common;
 
 public class Counterparty : EntityBase<Guid>
 {
-    public Counterparty(Guid id, string name, string shortCode, bool isActive)
-    {
-        Id = id;
-        Name = name;
-        ShortCode = shortCode;
-        IsActive = isActive;
-    }
+    public string Name { get; init; } = string.Empty;
 
-    private Counterparty()
-    {
-    }
+    public string ShortCode { get; init; } = string.Empty;
 
-    public string Name { get; private set; } = string.Empty;
-
-    public string ShortCode { get; private set; } = string.Empty;
-
-    public bool IsActive { get; private set; }
+    public bool IsActive { get; init; }
 }
