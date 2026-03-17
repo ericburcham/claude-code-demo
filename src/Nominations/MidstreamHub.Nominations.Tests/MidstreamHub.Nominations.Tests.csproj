@@ -19,6 +19,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\MidstreamHub.Nominations.Api\MidstreamHub.Nominations.Api.csproj" />
+    <ProjectReference Include="..\MidstreamHub.Nominations.Saga\MidstreamHub.Nominations.Saga.csproj" />
     <ProjectReference Include="..\MidstreamHub.Nominations.Migrations\MidstreamHub.Nominations.Migrations.csproj" />
   </ItemGroup>
 

@@ -40,5 +40,9 @@ public class MovementsInfrastructureModule : Module
             };
             return new ContractsApiClient(httpClient);
         }).As<IContractsApiClient>().InstancePerLifetimeScope();
+
+        builder.RegisterType<Persistence.MovementsDataSeeder>()
+            .AsSelf()
+            .InstancePerLifetimeScope();
     }
 }

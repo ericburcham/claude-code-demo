@@ -1,10 +1,12 @@
 namespace MidstreamHub.Movements.Tests.Unit.Application;
 
+using MidstreamHub.Contracts.Messages.Events;
 using MidstreamHub.Domain.Common.ValueObjects;
 using MidstreamHub.Movements.Application.Commands.BeginTransit;
 using MidstreamHub.Movements.Domain.Entities;
 using MidstreamHub.Movements.Domain.Enums;
 using MidstreamHub.Movements.Domain.Repositories;
+using NServiceBus.Testing;
 using NUnit.Framework;
 
 [TestFixture]
@@ -12,12 +14,13 @@ using NUnit.Framework;
 public class BeginTransitCommandHandlerTests
 {
     [Test]
-    public async Task Handle_ValidCommand_TransitionsToInTransit()
+    public async Task Handle_ValidCommand_TransitionsToInTransitAndPublishesEvent()
     {
         var movement = CreateScheduledMovement();
         var repo = new FakeMovementRepository(movement);
+        var messageSession = new TestableMessageSession();
 
-        var handler = new BeginTransitCommandHandler(repo);
+        var handler = new BeginTransitCommandHandler(repo, messageSession);
 
         var command = new BeginTransitCommand
         {
@@ -28,14 +31,21 @@ public class BeginTransitCommandHandlerTests
 
         Assert.That(movement.Status, Is.EqualTo(MovementStatus.InTransit));
         Assert.That(repo.Updated, Is.Not.Null);
+        Assert.That(messageSession.PublishedMessages, Has.Length.EqualTo(1));
+
+        var evt = messageSession.PublishedMessages[0].Message as MovementInTransit;
+        Assert.That(evt, Is.Not.Null);
+        Assert.That(evt!.MovementId, Is.EqualTo(movement.Id));
+        Assert.That(evt.NominationId, Is.EqualTo(movement.NominationId));
     }
 
     [Test]
     public void Handle_NotFound_ThrowsKeyNotFoundException()
     {
         var repo = new FakeMovementRepository(null);
+        var messageSession = new TestableMessageSession();
 
-        var handler = new BeginTransitCommandHandler(repo);
+        var handler = new BeginTransitCommandHandler(repo, messageSession);
 
         var command = new BeginTransitCommand
         {

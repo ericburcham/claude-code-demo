@@ -44,12 +44,6 @@ public class Program
                 $"host={builder.Configuration["RabbitMQ:Host"] ?? "localhost"};" +
                 $"port={builder.Configuration["RabbitMQ:Port"] ?? "5672"}");
 
-            var persistence = endpointConfiguration.UsePersistence<NServiceBus.SqlPersistence>();
-            var dialect = persistence.SqlDialect<NServiceBus.SqlDialect.MsSqlServer>();
-            dialect.Schema("nsb");
-            persistence.ConnectionBuilder(() =>
-                new Microsoft.Data.SqlClient.SqlConnection(connectionString));
-
             endpointConfiguration.EnableInstallers();
 
             return endpointConfiguration;
@@ -111,6 +105,13 @@ public class Program
             c.SwaggerEndpoint("v1/openapi.json", "MidstreamHub Accounting API");
             c.RoutePrefix = "openapi";
         });
+
+        // Seed data
+        using (var scope = app.Services.CreateScope())
+        {
+            var seeder = scope.ServiceProvider.GetRequiredService<MidstreamHub.Accounting.Infrastructure.Persistence.AccountingDataSeeder>();
+            await seeder.SeedAsync();
+        }
 
         // Endpoints
         app.MapAccountingEndpoints();

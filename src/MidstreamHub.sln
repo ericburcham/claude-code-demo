@@ -100,6 +100,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MidstreamHub.Accounting.Mig
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MidstreamHub.Accounting.Tests", "Accounting\MidstreamHub.Accounting.Tests\MidstreamHub.Accounting.Tests.csproj", "{CABE9299-3082-4FB8-9DE1-EA3E14733DE9}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MidstreamHub.Nominations.Saga", "Nominations\MidstreamHub.Nominations.Saga\MidstreamHub.Nominations.Saga.csproj", "{9BE0B711-04F8-4334-9949-DA13B17E05F4}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -516,6 +518,18 @@ Global
 		{CABE9299-3082-4FB8-9DE1-EA3E14733DE9}.Release|x64.Build.0 = Release|Any CPU
 		{CABE9299-3082-4FB8-9DE1-EA3E14733DE9}.Release|x86.ActiveCfg = Release|Any CPU
 		{CABE9299-3082-4FB8-9DE1-EA3E14733DE9}.Release|x86.Build.0 = Release|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Debug|x64.Build.0 = Debug|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Debug|x86.Build.0 = Debug|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Release|x64.ActiveCfg = Release|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Release|x64.Build.0 = Release|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Release|x86.ActiveCfg = Release|Any CPU
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -554,5 +568,6 @@ Global
 		{24841BE3-AFDA-425E-99B6-DCB833616D37} = {A0850060-BA54-4F6F-7104-12479E2311A9}
 		{2AF148C6-7EDB-4E44-8515-40325ECF1A90} = {A0850060-BA54-4F6F-7104-12479E2311A9}
 		{CABE9299-3082-4FB8-9DE1-EA3E14733DE9} = {A0850060-BA54-4F6F-7104-12479E2311A9}
+		{9BE0B711-04F8-4334-9949-DA13B17E05F4} = {8440070E-F84A-128B-1D48-1A8A447EB22B}
 	EndGlobalSection
 EndGlobal

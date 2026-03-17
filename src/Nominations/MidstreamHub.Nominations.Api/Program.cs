@@ -44,17 +44,6 @@ public class Program
                 $"host={builder.Configuration["RabbitMQ:Host"] ?? "localhost"};" +
                 $"port={builder.Configuration["RabbitMQ:Port"] ?? "5672"}");
 
-            var persistence = endpointConfiguration.UsePersistence<NServiceBus.SqlPersistence>();
-            var dialect = persistence.SqlDialect<NServiceBus.SqlDialect.MsSqlServer>();
-            dialect.Schema("nsb");
-            persistence.ConnectionBuilder(() =>
-                new Microsoft.Data.SqlClient.SqlConnection(connectionString));
-
-            var routing = transport.Routing();
-            routing.RouteToEndpoint(typeof(MidstreamHub.Contracts.Messages.Commands.ScheduleMovement), "MidstreamHub.Movements");
-            routing.RouteToEndpoint(typeof(MidstreamHub.Contracts.Messages.Commands.ReconcileVolumes), "MidstreamHub.Accounting");
-            routing.RouteToEndpoint(typeof(MidstreamHub.Contracts.Messages.Commands.InitiateBalanceAdjustment), "MidstreamHub.Accounting");
-
             endpointConfiguration.EnableInstallers();
 
             return endpointConfiguration;
@@ -116,6 +105,13 @@ public class Program
             c.SwaggerEndpoint("v1/openapi.json", "MidstreamHub Nominations API");
             c.RoutePrefix = "openapi";
         });
+
+        // Seed data
+        using (var scope = app.Services.CreateScope())
+        {
+            var seeder = scope.ServiceProvider.GetRequiredService<MidstreamHub.Nominations.Infrastructure.Persistence.NominationsDataSeeder>();
+            await seeder.SeedAsync();
+        }
 
         // Endpoints
         app.MapNominationEndpoints();

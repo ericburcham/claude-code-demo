@@ -1,0 +1,24 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nominations-saga
+  namespace: midstreamhub
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: nominations-saga
+  template:
+    metadata:
+      labels:
+        app: nominations-saga
+    spec:
+      containers:
+        - name: nominations-saga
+          image: midstreamhub/nominations-saga
+          env:
+            - name: ConnectionStrings__Nominations
+              value: "Server=$(SqlServer__Host),$(SqlServer__Port);Database=MidstreamHub;User Id=sa;Password=MidstreamHub_Dev123!;TrustServerCertificate=true"
+          envFrom:
+            - configMapRef:
+                name: midstreamhub-config
