@@ -13,16 +13,16 @@
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│                    Nginx Reverse Proxy (API Gateway)                  │
-│                    (routes /api/* to services)                       │
+│                    Nginx Reverse Proxy (API Gateway)                │
+│                    (routes /api/* to services)                      │
 ├────────────┬────────────┬────────────┬────────────┬─────────────────┤
 │  React UI  │ Contracts  │Nominations │ Movements  │  Accounting     │
 │  (Vite)    │   API      │   API      │   API      │    API          │
 │            │ :5001      │ :5002      │ :5003      │  :5004          │
 ├────────────┴────────────┴────────────┴────────────┴─────────────────┤
-│                     NServiceBus (RabbitMQ Transport)                 │
+│                     NServiceBus (RabbitMQ Transport)                │
 │              ┌──────────────────────────────────────┐               │
-│              │  NominationFulfillmentSaga            │               │
+│              │  NominationFulfillmentSaga           │               │
 │              │  Nom → Mvmt → Measure → Reconcile    │               │
 │              └──────────────────────────────────────┘               │
 ├─────────────────────────────────────────────────────────────────────┤
