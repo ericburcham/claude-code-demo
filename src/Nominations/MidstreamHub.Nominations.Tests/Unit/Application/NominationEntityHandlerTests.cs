@@ -24,7 +24,7 @@ public class NominationEntityHandlerTests
     }
 
     [Test]
-    public async Task HandleMovementScheduled_MarksNominationScheduled()
+    public async Task HandleNominationScheduled_MarksNominationScheduled()
     {
         var nomination = CreateNomination(NominationStatus.Submitted);
         _repository.GetByIdAsync(nomination.Id, Arg.Any<CancellationToken>()).Returns(nomination);
@@ -35,7 +35,7 @@ public class NominationEntityHandlerTests
 
         var context = new TestableMessageHandlerContext();
         await handler.Handle(
-            new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = nomination.Id },
+            new NominationScheduled { NominationId = nomination.Id },
             context);
 
         Assert.That(nomination.Status, Is.EqualTo(NominationStatus.Scheduled));
@@ -43,7 +43,7 @@ public class NominationEntityHandlerTests
     }
 
     [Test]
-    public async Task HandleMovementConfirmed_MarksNominationInProgress()
+    public async Task HandleNominationInProgress_MarksNominationInProgress()
     {
         var nomination = CreateNomination(NominationStatus.Scheduled);
         _repository.GetByIdAsync(nomination.Id, Arg.Any<CancellationToken>()).Returns(nomination);
@@ -54,14 +54,7 @@ public class NominationEntityHandlerTests
 
         var context = new TestableMessageHandlerContext();
         await handler.Handle(
-            new MovementConfirmed
-            {
-                MovementId = Guid.NewGuid(),
-                NominationId = nomination.Id,
-                ActualVolume = 1000m,
-                UnitOfMeasure = "bbl",
-                MeasurementTimestamp = DateTime.Now,
-            },
+            new NominationInProgress { NominationId = nomination.Id },
             context);
 
         Assert.That(nomination.Status, Is.EqualTo(NominationStatus.InProgress));
@@ -92,7 +85,7 @@ public class NominationEntityHandlerTests
     }
 
     [Test]
-    public void HandleMovementScheduled_NotFound_ThrowsKeyNotFoundException()
+    public void HandleNominationScheduled_NotFound_ThrowsKeyNotFoundException()
     {
         _repository.GetByIdAsync(Arg.Any<Guid>(), Arg.Any<CancellationToken>())
             .Returns((Nomination?)null);
@@ -103,20 +96,80 @@ public class NominationEntityHandlerTests
 
         var context = new TestableMessageHandlerContext();
         Assert.ThrowsAsync<KeyNotFoundException>(() => handler.Handle(
-            new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = Guid.NewGuid() },
+            new NominationScheduled { NominationId = Guid.NewGuid() },
             context));
+    }
+
+    [Test]
+    public async Task HandleNominationScheduled_AlreadyScheduled_SkipsUpdate()
+    {
+        var nomination = CreateNomination(NominationStatus.Scheduled);
+        _repository.GetByIdAsync(nomination.Id, Arg.Any<CancellationToken>()).Returns(nomination);
+
+        var handler = new HandleMovementScheduledForNomination(
+            _repository,
+            NullLogger<HandleMovementScheduledForNomination>.Instance);
+
+        var context = new TestableMessageHandlerContext();
+        await handler.Handle(
+            new NominationScheduled { NominationId = nomination.Id },
+            context);
+
+        await _repository.DidNotReceive().UpdateAsync(Arg.Any<Nomination>(), Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task HandleNominationInProgress_AlreadyInProgress_SkipsUpdate()
+    {
+        var nomination = CreateNomination(NominationStatus.InProgress);
+        _repository.GetByIdAsync(nomination.Id, Arg.Any<CancellationToken>()).Returns(nomination);
+
+        var handler = new HandleMovementConfirmedForNomination(
+            _repository,
+            NullLogger<HandleMovementConfirmedForNomination>.Instance);
+
+        var context = new TestableMessageHandlerContext();
+        await handler.Handle(
+            new NominationInProgress { NominationId = nomination.Id },
+            context);
+
+        await _repository.DidNotReceive().UpdateAsync(Arg.Any<Nomination>(), Arg.Any<CancellationToken>());
+    }
+
+    [Test]
+    public async Task HandleNominationCompleted_AlreadyCompleted_SkipsUpdate()
+    {
+        var nomination = CreateNomination(NominationStatus.Completed);
+        _repository.GetByIdAsync(nomination.Id, Arg.Any<CancellationToken>()).Returns(nomination);
+
+        var handler = new HandleNominationCompleted(
+            _repository,
+            NullLogger<HandleNominationCompleted>.Instance);
+
+        var context = new TestableMessageHandlerContext();
+        await handler.Handle(
+            new NominationCompleted
+            {
+                NominationId = nomination.Id,
+                CompletedDate = DateTime.Now,
+            },
+            context);
+
+        await _repository.DidNotReceive().UpdateAsync(Arg.Any<Nomination>(), Arg.Any<CancellationToken>());
     }
 
     private static Nomination CreateNomination(NominationStatus status)
     {
-        var nomination = new Nomination(
-            Guid.NewGuid(),
-            "NOM-001",
-            new ContractReference(Guid.NewGuid(), "CTR-001"),
-            new ProductCode("C3", "Propane", "bbl"),
-            new Volume(1000m, new UnitOfMeasure("bbl", "Barrels", 1.0m)),
-            DateTime.Now,
-            DateTime.Now.AddDays(1));
+        var nomination = new Nomination
+        {
+            Id = Guid.NewGuid(),
+            NominationNumber = "NOM-001",
+            ContractReference = new ContractReference(Guid.NewGuid(), "CTR-001"),
+            ProductCode = new ProductCode("C3", "Propane", "bbl"),
+            NominatedVolume = new Volume(1000m, new UnitOfMeasure("bbl", "Barrels", 1.0m)),
+            NominationDate = DateTime.Now,
+            ScheduledDeliveryDate = DateTime.Now.AddDays(1),
+        };
 
         // Advance the state machine to the desired status
         if (status >= NominationStatus.Scheduled)

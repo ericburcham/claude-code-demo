@@ -8,6 +8,14 @@ using MidstreamHub.Domain.Common.ValueObjects;
 
 public class ContractsDataSeeder
 {
+    // Well-known GUIDs for cross-service references
+    public static readonly Guid Contract1Id = new("11111111-1111-1111-1111-000000000001");
+    public static readonly Guid Contract2Id = new("11111111-1111-1111-1111-000000000002");
+    public static readonly Guid Contract3Id = new("11111111-1111-1111-1111-000000000003");
+    public static readonly Guid Contract4Id = new("11111111-1111-1111-1111-000000000004");
+    public static readonly Guid Contract5Id = new("11111111-1111-1111-1111-000000000005");
+    public static readonly Guid Contract6Id = new("11111111-1111-1111-1111-000000000006");
+
     private readonly ContractsDbContext _dbContext;
     private readonly ILogger<ContractsDataSeeder> _logger;
 
@@ -25,7 +33,7 @@ public class ContractsDataSeeder
 
         var products = await SeedProductsAsync(now);
         var counterparties = await SeedCounterpartiesAsync(now);
-        await SeedSampleContractAsync(counterparties, now);
+        await SeedContractsAsync(counterparties, now);
 
         _logger.LogInformation("Contracts seed data check complete.");
     }
@@ -50,8 +58,13 @@ public class ContractsDataSeeder
                 continue;
             }
 
-            var product = new Product(Guid.NewGuid(), code, name, uom, apiGravity)
+            var product = new Product
             {
+                Id = Guid.NewGuid(),
+                Code = code,
+                Name = name,
+                DefaultUnitOfMeasure = uom,
+                ApiGravity = apiGravity,
                 CreatedAt = now,
                 UpdatedAt = now,
             };
@@ -84,8 +97,12 @@ public class ContractsDataSeeder
                 continue;
             }
 
-            var counterparty = new Counterparty(Guid.NewGuid(), name, shortCode, true)
+            var counterparty = new Counterparty
             {
+                Id = Guid.NewGuid(),
+                Name = name,
+                ShortCode = shortCode,
+                IsActive = true,
                 CreatedAt = now,
                 UpdatedAt = now,
             };
@@ -99,43 +116,56 @@ public class ContractsDataSeeder
         return await _dbContext.Counterparties.ToDictionaryAsync(c => c.ShortCode);
     }
 
-    private async Task SeedSampleContractAsync(Dictionary<string, Counterparty> counterparties, DateTime now)
+    private async Task SeedContractsAsync(Dictionary<string, Counterparty> counterparties, DateTime now)
     {
-        const string contractNumber = "CNT-2026-001";
-
-        var exists = await _dbContext.Contracts.AnyAsync(c => c.ContractNumber == contractNumber);
-        if (exists)
+        var seedContracts = new (Guid Id, string Number, string CounterpartyCode, string ProductCode, ContractType Type, Action<Contract>? Transition)[]
         {
-            return;
-        }
-
-        if (!counterparties.TryGetValue("ACME", out var acme))
-        {
-            _logger.LogWarning("Cannot seed sample contract: ACME counterparty not found.");
-            return;
-        }
-
-        var maxVolume = new Volume(50_000m, new UnitOfMeasure("bbl", "Barrels", 1.0m));
-
-        var contract = new Contract(
-            Guid.NewGuid(),
-            contractNumber,
-            acme.Id,
-            "C3",
-            ContractType.Supply,
-            new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Local),
-            new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Local),
-            maxVolume)
-        {
-            CreatedAt = now,
-            UpdatedAt = now,
+            (Contract1Id, "CNT-2026-001", "ACME", "C3", ContractType.Supply, c => c.Activate()),
+            (Contract2Id, "CNT-2026-002", "BASIN", "C2", ContractType.Transport, c => c.Activate()),
+            (Contract3Id, "CNT-2026-003", "SUMMIT", "NC4", ContractType.Supply, c => c.Activate()),
+            (Contract4Id, "CNT-2026-004", "EAGLE", "IC4", ContractType.Exchange, null),
+            (Contract5Id, "CNT-2026-005", "ACME", "C5+", ContractType.Supply, c =>
+            {
+                c.Activate();
+                c.Suspend();
+            }),
+            (Contract6Id, "CNT-2026-006", "BASIN", "C3", ContractType.Transport, null),
         };
 
-        contract.Activate();
+        foreach (var (id, number, counterpartyCode, productCode, type, transition) in seedContracts)
+        {
+            var exists = await _dbContext.Contracts.AnyAsync(c => c.ContractNumber == number);
+            if (exists)
+            {
+                continue;
+            }
 
-        _dbContext.Contracts.Add(contract);
+            if (!counterparties.TryGetValue(counterpartyCode, out var counterparty))
+            {
+                _logger.LogWarning("Cannot seed contract {Number}: {Code} counterparty not found.", number, counterpartyCode);
+                continue;
+            }
+
+            var contract = new Contract
+            {
+                Id = id,
+                ContractNumber = number,
+                CounterpartyId = counterparty.Id,
+                ProductCode = productCode,
+                ContractType = type,
+                EffectiveDate = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Local),
+                ExpirationDate = new DateTime(2026, 12, 31, 0, 0, 0, DateTimeKind.Local),
+                MaxVolume = new Volume(50_000m, new UnitOfMeasure("bbl", "Barrels", 1.0m)),
+                CreatedAt = now,
+                UpdatedAt = now,
+            };
+
+            transition?.Invoke(contract);
+
+            _dbContext.Contracts.Add(contract);
+            _logger.LogInformation("Seeded contract {ContractNumber}", number);
+        }
+
         await _dbContext.SaveChangesAsync();
-
-        _logger.LogInformation("Seeded sample contract {ContractNumber}", contractNumber);
     }
 }

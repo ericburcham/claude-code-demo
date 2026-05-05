@@ -4,6 +4,7 @@ using Mediator;
 using Microsoft.AspNetCore.Mvc;
 using MidstreamHub.Infrastructure.Common;
 using MidstreamHub.Nominations.Application.Commands.CreateNomination;
+using MidstreamHub.Nominations.Application.Commands.RejectNomination;
 using MidstreamHub.Nominations.Application.Queries.GetNominationById;
 using MidstreamHub.Nominations.Application.Queries.GetNominationList;
 using MidstreamHub.Nominations.Domain.Enums;
@@ -40,6 +41,14 @@ public static class NominationEndpoints
             return Results.Created($"/api/nominations/{id}", new { id });
         });
 
+        group.MapPut("/{id:guid}/reject", async (Guid id, [FromBody] RejectNominationRequest request, IMediator mediator) =>
+        {
+            await mediator.Send(new RejectNominationCommand { NominationId = id, Reason = request.Reason });
+            return Results.NoContent();
+        });
+
         return app;
     }
+
+    private record RejectNominationRequest(string Reason);
 }

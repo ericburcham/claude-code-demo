@@ -1,4 +1,4 @@
-namespace MidstreamHub.Nominations.Application.Sagas;
+namespace MidstreamHub.Nominations.Saga;
 
 using NServiceBus;
 

@@ -90,14 +90,16 @@ public class ContractTests
     private static Contract CreateDraftContract()
     {
         var volume = new Volume(1000m, new UnitOfMeasure("bbl", "Barrels", 1.0m));
-        return new Contract(
-            Guid.NewGuid(),
-            "CTR-2025-001",
-            Guid.NewGuid(),
-            "C3",
-            ContractType.Supply,
-            new DateTime(2025, 1, 1),
-            new DateTime(2025, 12, 31),
-            volume);
+        return new Contract
+        {
+            Id = Guid.NewGuid(),
+            ContractNumber = "CTR-2025-001",
+            CounterpartyId = Guid.NewGuid(),
+            ProductCode = "C3",
+            ContractType = ContractType.Supply,
+            EffectiveDate = new DateTime(2025, 1, 1),
+            ExpirationDate = new DateTime(2025, 12, 31),
+            MaxVolume = volume,
+        };
     }
 }

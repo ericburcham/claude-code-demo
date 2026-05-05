@@ -3,7 +3,7 @@ namespace MidstreamHub.Nominations.Tests.Unit.Application;
 using Microsoft.Extensions.Logging.Abstractions;
 using MidstreamHub.Contracts.Messages.Commands;
 using MidstreamHub.Contracts.Messages.Events;
-using MidstreamHub.Nominations.Application.Sagas;
+using MidstreamHub.Nominations.Saga;
 using NServiceBus.Testing;
 using NUnit.Framework;
 
@@ -69,7 +69,7 @@ public class NominationFulfillmentSagaTests
     }
 
     [Test]
-    public async Task Handle_MovementScheduled_UpdatesMovementIdAndStatus()
+    public async Task Handle_MovementScheduled_UpdatesMovementIdAndStatusAndPublishesNominationScheduled()
     {
         var saga = new TestableSaga<NominationFulfillmentSaga, NominationFulfillmentSagaData>(
             () => new NominationFulfillmentSaga(NullLogger<NominationFulfillmentSaga>.Instance));
@@ -95,6 +95,10 @@ public class NominationFulfillmentSagaTests
 
         Assert.That(result.SagaDataSnapshot.MovementId, Is.EqualTo(movementId));
         Assert.That(result.SagaDataSnapshot.Status, Is.EqualTo("MovementScheduled"));
+
+        var evt = result.FindPublishedMessage<NominationScheduled>();
+        Assert.That(evt, Is.Not.Null);
+        Assert.That(evt!.NominationId, Is.EqualTo(nominationId));
     }
 
     [Test]
@@ -141,7 +145,41 @@ public class NominationFulfillmentSagaTests
     }
 
     [Test]
-    public async Task Handle_MovementConfirmed_SendsReconcileVolumesCommand()
+    public async Task Handle_MovementInTransit_PublishesNominationInProgress()
+    {
+        var saga = new TestableSaga<NominationFulfillmentSaga, NominationFulfillmentSagaData>(
+            () => new NominationFulfillmentSaga(NullLogger<NominationFulfillmentSaga>.Instance));
+
+        var nominationId = Guid.NewGuid();
+        var movementId = Guid.NewGuid();
+
+        await saga.Handle(new NominationSubmitted
+        {
+            NominationId = nominationId,
+            ContractId = Guid.NewGuid(),
+            ProductCode = "C3",
+            NominatedVolume = 1000m,
+            UnitOfMeasure = "bbl",
+            NominationDate = DateTime.Now,
+        });
+
+        await saga.Handle(new MovementScheduled { MovementId = movementId, NominationId = nominationId });
+
+        var result = await saga.Handle(new MovementInTransit
+        {
+            MovementId = movementId,
+            NominationId = nominationId,
+        });
+
+        Assert.That(result.SagaDataSnapshot.Status, Is.EqualTo("InTransit"));
+
+        var evt = result.FindPublishedMessage<NominationInProgress>();
+        Assert.That(evt, Is.Not.Null);
+        Assert.That(evt!.NominationId, Is.EqualTo(nominationId));
+    }
+
+    [Test]
+    public async Task Handle_MovementConfirmed_SendsReconcileVolumes()
     {
         var saga = new TestableSaga<NominationFulfillmentSaga, NominationFulfillmentSagaData>(
             () => new NominationFulfillmentSaga(NullLogger<NominationFulfillmentSaga>.Instance));
@@ -182,6 +220,9 @@ public class NominationFulfillmentSagaTests
         Assert.That(cmd.PeriodStart, Is.EqualTo(nominationDate));
         Assert.That(cmd.PeriodEnd, Is.EqualTo(measurementTimestamp));
         Assert.That(result.SagaDataSnapshot.Status, Is.EqualTo("AwaitingReconciliation"));
+
+        var evt = result.FindPublishedMessage<NominationInProgress>();
+        Assert.That(evt, Is.Null, "NominationInProgress should NOT be published on MovementConfirmed — it is published on MovementInTransit");
     }
 
     [Test]
@@ -202,11 +243,14 @@ public class NominationFulfillmentSagaTests
             NominationDate = DateTime.Now,
         });
 
-        await saga.Handle(new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = nominationId });
+        var movementId = Guid.NewGuid();
+        await saga.Handle(new MovementScheduled { MovementId = movementId, NominationId = nominationId });
+
+        await saga.Handle(new MovementInTransit { MovementId = movementId, NominationId = nominationId });
 
         await saga.Handle(new MovementConfirmed
         {
-            MovementId = Guid.NewGuid(),
+            MovementId = movementId,
             NominationId = nominationId,
             ActualVolume = 995m,
             UnitOfMeasure = "bbl",
@@ -247,11 +291,14 @@ public class NominationFulfillmentSagaTests
             NominationDate = DateTime.Now,
         });
 
-        await saga.Handle(new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = nominationId });
+        var movementId = Guid.NewGuid();
+        await saga.Handle(new MovementScheduled { MovementId = movementId, NominationId = nominationId });
+
+        await saga.Handle(new MovementInTransit { MovementId = movementId, NominationId = nominationId });
 
         await saga.Handle(new MovementConfirmed
         {
-            MovementId = Guid.NewGuid(),
+            MovementId = movementId,
             NominationId = nominationId,
             ActualVolume = 900m,
             UnitOfMeasure = "bbl",
@@ -295,11 +342,14 @@ public class NominationFulfillmentSagaTests
             NominationDate = DateTime.Now,
         });
 
-        await saga.Handle(new MovementScheduled { MovementId = Guid.NewGuid(), NominationId = nominationId });
+        var movementId = Guid.NewGuid();
+        await saga.Handle(new MovementScheduled { MovementId = movementId, NominationId = nominationId });
+
+        await saga.Handle(new MovementInTransit { MovementId = movementId, NominationId = nominationId });
 
         await saga.Handle(new MovementConfirmed
         {
-            MovementId = Guid.NewGuid(),
+            MovementId = movementId,
             NominationId = nominationId,
             ActualVolume = 900m,
             UnitOfMeasure = "bbl",

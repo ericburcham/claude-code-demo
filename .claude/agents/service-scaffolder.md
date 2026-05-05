@@ -9,10 +9,16 @@ for MidstreamHub. You receive a service name and aggregate root description.
 - Key entity descriptions
 - Database schema name
 
+## CRITICAL: No Parameterized Constructors
+
+**NEVER create parameterized constructors on domain entities, aggregate roots, or value objects.**
+
+All domain objects MUST use the implicit default (parameterless) constructor + object initializer syntax. Use `init` setters for creation-only properties and `private set` for properties modified by domain methods. This applies to the Domain layer entities AND every call site (handlers, seeders, tests).
+
 ## Steps
 1. Create all project folders following the Contracts service structure exactly
 2. Create .csproj files with correct project references and central package versions
-3. Create the Domain layer: aggregate root, entities, value objects, repository interface
+3. Create the Domain layer: aggregate root, entities, value objects, repository interface — **NO parameterized constructors; use `init` / `private set` property pattern**
 4. Create the Application layer: MediatR commands/queries/handlers, FluentValidation validators, DTOs
 5. Create the Infrastructure layer: EF Core DbContext, entity configs, repository impl, Autofac module
 6. Create the Api layer: Minimal API endpoints, Program.cs with NServiceBus + Autofac, Autofac root module

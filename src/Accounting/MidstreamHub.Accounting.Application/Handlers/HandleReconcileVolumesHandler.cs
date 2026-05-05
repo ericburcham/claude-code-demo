@@ -21,15 +21,24 @@ public class HandleReconcileVolumesHandler : IHandleMessages<ReconcileVolumes>
 
     public async Task Handle(ReconcileVolumes message, IMessageHandlerContext context)
     {
-        var balancePeriod = new BalancePeriod(
-            Guid.NewGuid(),
-            message.PeriodStart,
-            message.PeriodEnd,
-            message.NominationId,
-            message.MovementId,
-            message.PlannedVolume,
-            message.ActualVolume,
-            message.UnitOfMeasure);
+        var variance = message.ActualVolume - message.PlannedVolume;
+        var variancePercent = message.PlannedVolume != 0
+            ? (variance / message.PlannedVolume) * 100
+            : 0m;
+
+        var balancePeriod = new BalancePeriod
+        {
+            Id = Guid.NewGuid(),
+            PeriodStart = message.PeriodStart,
+            PeriodEnd = message.PeriodEnd,
+            NominationId = message.NominationId,
+            MovementId = message.MovementId,
+            PlannedVolumeAmount = message.PlannedVolume,
+            ActualVolumeAmount = message.ActualVolume,
+            UnitOfMeasure = message.UnitOfMeasure,
+            Variance = variance,
+            VariancePercent = variancePercent,
+        };
 
         balancePeriod.Reconcile(2.0m);
 

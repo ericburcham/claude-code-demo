@@ -40,5 +40,9 @@ public class NominationsInfrastructureModule : Module
             };
             return new ContractsApiClient(httpClient);
         }).As<IContractsApiClient>().InstancePerLifetimeScope();
+
+        builder.RegisterType<Persistence.NominationsDataSeeder>()
+            .AsSelf()
+            .InstancePerLifetimeScope();
     }
 }

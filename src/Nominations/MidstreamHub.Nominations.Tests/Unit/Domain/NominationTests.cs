@@ -96,13 +96,15 @@ public class NominationTests
         var productCode = new ProductCode("C3", "Propane", "bbl");
         var volume = new Volume(1000m, new UnitOfMeasure("bbl", "Barrels", 1.0m));
 
-        return new Nomination(
-            Guid.NewGuid(),
-            "NOM-2025-000001",
-            contractRef,
-            productCode,
-            volume,
-            DateTime.Now,
-            DateTime.Now.AddDays(7));
+        return new Nomination
+        {
+            Id = Guid.NewGuid(),
+            NominationNumber = "NOM-2025-000001",
+            ContractReference = contractRef,
+            ProductCode = productCode,
+            NominatedVolume = volume,
+            NominationDate = DateTime.Now,
+            ScheduledDeliveryDate = DateTime.Now.AddDays(7),
+        };
     }
 }

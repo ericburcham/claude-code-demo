@@ -5,50 +5,23 @@ using MidstreamHub.Domain.Common;
 
 public class BalancePeriod : AggregateRoot<Guid>
 {
-    public BalancePeriod(
-        Guid id,
-        DateTime periodStart,
-        DateTime periodEnd,
-        Guid nominationId,
-        Guid movementId,
-        decimal plannedVolumeAmount,
-        decimal actualVolumeAmount,
-        string unitOfMeasure)
-    {
-        Id = id;
-        PeriodStart = periodStart;
-        PeriodEnd = periodEnd;
-        NominationId = nominationId;
-        MovementId = movementId;
-        PlannedVolumeAmount = plannedVolumeAmount;
-        ActualVolumeAmount = actualVolumeAmount;
-        UnitOfMeasure = unitOfMeasure;
-        Variance = actualVolumeAmount - plannedVolumeAmount;
-        VariancePercent = plannedVolumeAmount == 0 ? 0 : (actualVolumeAmount - plannedVolumeAmount) / plannedVolumeAmount * 100;
-        Status = BalancePeriodStatus.Pending;
-    }
+    public DateTime PeriodStart { get; init; }
 
-    private BalancePeriod()
-    {
-    }
+    public DateTime PeriodEnd { get; init; }
 
-    public DateTime PeriodStart { get; private set; }
+    public Guid NominationId { get; init; }
 
-    public DateTime PeriodEnd { get; private set; }
+    public Guid MovementId { get; init; }
 
-    public Guid NominationId { get; private set; }
+    public decimal PlannedVolumeAmount { get; init; }
 
-    public Guid MovementId { get; private set; }
+    public decimal ActualVolumeAmount { get; init; }
 
-    public decimal PlannedVolumeAmount { get; private set; }
+    public string UnitOfMeasure { get; init; } = string.Empty;
 
-    public decimal ActualVolumeAmount { get; private set; }
+    public decimal Variance { get; init; }
 
-    public string UnitOfMeasure { get; private set; } = string.Empty;
-
-    public decimal Variance { get; private set; }
-
-    public decimal VariancePercent { get; private set; }
+    public decimal VariancePercent { get; init; }
 
     public BalancePeriodStatus Status { get; private set; }
 

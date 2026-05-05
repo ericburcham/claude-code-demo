@@ -37,16 +37,18 @@ public class HandleScheduleMovementHandler : IHandleMessages<ScheduleMovement>
 
         var movementNumber = $"MVT-{DateTime.Now:yyyy}-{Guid.NewGuid().ToString("N")[..6].ToUpperInvariant()}";
 
-        var movement = new Movement(
-            Guid.NewGuid(),
-            movementNumber,
-            message.NominationId,
-            contractReference,
-            productCode,
-            scheduledVolume,
-            message.ScheduledDate,
-            string.Empty,
-            string.Empty);
+        var movement = new Movement
+        {
+            Id = Guid.NewGuid(),
+            MovementNumber = movementNumber,
+            NominationId = message.NominationId,
+            ContractReference = contractReference,
+            ProductCode = productCode,
+            ScheduledVolume = scheduledVolume,
+            ScheduledDate = message.ScheduledDate,
+            ReceiptPoint = string.Empty,
+            DeliveryPoint = string.Empty,
+        };
 
         await _movementRepository.AddAsync(movement, context.CancellationToken);
 

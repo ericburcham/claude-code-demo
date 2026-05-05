@@ -41,12 +41,6 @@ public class Program
                 $"host={builder.Configuration["RabbitMQ:Host"] ?? "localhost"};" +
                 $"port={builder.Configuration["RabbitMQ:Port"] ?? "5672"}");
 
-            var persistence = endpointConfiguration.UsePersistence<NServiceBus.SqlPersistence>();
-            var dialect = persistence.SqlDialect<NServiceBus.SqlDialect.MsSqlServer>();
-            dialect.Schema("nsb");
-            persistence.ConnectionBuilder(() =>
-                new Microsoft.Data.SqlClient.SqlConnection(connectionString));
-
             endpointConfiguration.EnableInstallers();
 
             return endpointConfiguration;

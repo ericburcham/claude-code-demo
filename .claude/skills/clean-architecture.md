@@ -13,6 +13,7 @@ When creating or modifying service layers, follow this dependency rule:
 - Aggregate roots, entities, value objects, domain events
 - No framework dependencies (no EF Core, no MediatR)
 - Rich domain model with behavior, not anemic
+- **NEVER use parameterized constructors** on entities, aggregates, or value objects — use `init` setters + object initializer syntax. `private set` for properties modified by domain methods.
 
 ### Application
 - MediatR command/query handlers

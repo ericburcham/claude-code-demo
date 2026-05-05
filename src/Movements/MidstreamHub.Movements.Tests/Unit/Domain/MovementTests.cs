@@ -141,15 +141,17 @@ public class MovementTests
         var uom = new UnitOfMeasure("bbl", "bbl", 1.0m);
         var volume = new Volume(1000m, uom);
 
-        return new Movement(
-            Guid.NewGuid(),
-            "MVT-2025-ABC123",
-            Guid.NewGuid(),
-            contractRef,
-            productCode,
-            volume,
-            DateTime.Now.AddDays(1),
-            "Receipt-A",
-            "Delivery-B");
+        return new Movement
+        {
+            Id = Guid.NewGuid(),
+            MovementNumber = "MVT-2025-ABC123",
+            NominationId = Guid.NewGuid(),
+            ContractReference = contractRef,
+            ProductCode = productCode,
+            ScheduledVolume = volume,
+            ScheduledDate = DateTime.Now.AddDays(1),
+            ReceiptPoint = "Receipt-A",
+            DeliveryPoint = "Delivery-B",
+        };
     }
 }

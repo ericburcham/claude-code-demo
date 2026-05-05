@@ -5,6 +5,7 @@
 - One handler per command in the Application layer
 - Validators in the same folder as the command
 - Commands mutate state; always return a result indicating success/failure
+- When handlers create domain entities, use **object initializer syntax** (NEVER parameterized constructors)
 
 ## Queries
 - Inherit from `IRequest<TResponse>`

@@ -1,0 +1,46 @@
+# Dockerfile for Nominations Saga NServiceBus worker
+# Usage: docker build -f docker/Dockerfile.nominations-saga .
+
+# Stage 1: Restore dependencies
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS restore
+WORKDIR /src
+
+# Trust corporate proxy root certificate
+COPY docker/certs/RootCert.pem /usr/local/share/ca-certificates/RootCert.crt
+RUN update-ca-certificates
+
+# Copy solution and central build files
+COPY src/MidstreamHub.sln .
+COPY src/Directory.Build.props .
+COPY src/Directory.Packages.props .
+COPY src/StyleCopAnalyzers.ruleset .
+COPY src/stylecop.json .
+COPY src/nuget.config .
+COPY local-nuget/ /local-nuget/
+
+# Copy csproj files for restore
+COPY src/Shared/MidstreamHub.Contracts.Messages/MidstreamHub.Contracts.Messages.csproj \
+     Shared/MidstreamHub.Contracts.Messages/
+COPY src/Shared/MidstreamHub.Domain.Common/MidstreamHub.Domain.Common.csproj \
+     Shared/MidstreamHub.Domain.Common/
+COPY src/Shared/MidstreamHub.Infrastructure.Common/MidstreamHub.Infrastructure.Common.csproj \
+     Shared/MidstreamHub.Infrastructure.Common/
+
+COPY src/Nominations/MidstreamHub.Nominations.Saga/MidstreamHub.Nominations.Saga.csproj \
+     Nominations/MidstreamHub.Nominations.Saga/
+
+RUN dotnet restore Nominations/MidstreamHub.Nominations.Saga/MidstreamHub.Nominations.Saga.csproj
+
+# Stage 2: Build and publish
+FROM restore AS build
+COPY src/Shared/ Shared/
+COPY src/Nominations/MidstreamHub.Nominations.Saga/ Nominations/MidstreamHub.Nominations.Saga/
+RUN dotnet publish Nominations/MidstreamHub.Nominations.Saga/MidstreamHub.Nominations.Saga.csproj \
+    -c Release -o /app/publish
+
+# Stage 3: Runtime (no ASP.NET needed — pure worker)
+FROM mcr.microsoft.com/dotnet/runtime:10.0 AS runtime
+WORKDIR /app
+COPY --from=build /app/publish .
+
+ENTRYPOINT ["dotnet", "MidstreamHub.Nominations.Saga.dll"]

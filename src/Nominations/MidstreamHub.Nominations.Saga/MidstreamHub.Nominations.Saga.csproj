@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" />
+    <PackageReference Include="NServiceBus" />
+    <PackageReference Include="NServiceBus.Extensions.Hosting" />
+    <PackageReference Include="NServiceBus.RabbitMQ" />
+    <PackageReference Include="NServiceBus.Persistence.Sql" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\Shared\MidstreamHub.Contracts.Messages\MidstreamHub.Contracts.Messages.csproj" />
+  </ItemGroup>
+
+</Project>

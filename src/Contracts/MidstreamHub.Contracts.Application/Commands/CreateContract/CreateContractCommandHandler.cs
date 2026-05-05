@@ -34,15 +34,17 @@ public class CreateContractCommandHandler : IRequestHandler<CreateContractComman
         var unitOfMeasure = new UnitOfMeasure(request.UnitOfMeasure, request.UnitOfMeasure, 1.0m);
         var volume = new Volume(request.MaxVolume, unitOfMeasure);
 
-        var contract = new Contract(
-            Guid.NewGuid(),
-            request.ContractNumber,
-            counterparty.Id,
-            product.Code,
-            contractType,
-            request.EffectiveDate,
-            request.ExpirationDate,
-            volume);
+        var contract = new Contract
+        {
+            Id = Guid.NewGuid(),
+            ContractNumber = request.ContractNumber,
+            CounterpartyId = counterparty.Id,
+            ProductCode = product.Code,
+            ContractType = contractType,
+            EffectiveDate = request.EffectiveDate,
+            ExpirationDate = request.ExpirationDate,
+            MaxVolume = volume,
+        };
 
         await _contractRepository.AddAsync(contract, cancellationToken);
 

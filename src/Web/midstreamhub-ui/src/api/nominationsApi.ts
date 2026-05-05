@@ -23,6 +23,10 @@ export const nominationsApi = {
     return data;
   },
 
+  rejectNomination: async (id: string, reason: string): Promise<void> => {
+    await api.put(`/${id}/reject`, { reason });
+  },
+
   getActiveContracts: async (): Promise<ContractInfoDto[]> => {
     const { data } = await contractsApi.get<ContractInfoDto[]>('', { params: { status: 'Active' } });
     return data;

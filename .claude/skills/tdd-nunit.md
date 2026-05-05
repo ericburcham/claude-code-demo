@@ -4,6 +4,7 @@
 - Arrange / Act / Assert pattern
 - One assert per test (prefer)
 - Descriptive test names: `MethodName_Scenario_ExpectedResult`
+- **Domain entity creation in tests MUST use object initializer syntax** (NEVER parameterized constructors). Test helper methods like `CreateTestNomination()` must follow this rule too.
 
 ## Test Categories
 - `[Category("Unit")]` for pure logic tests

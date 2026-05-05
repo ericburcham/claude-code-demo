@@ -1,4 +1,4 @@
-namespace MidstreamHub.Nominations.Application.Sagas;
+namespace MidstreamHub.Nominations.Saga;
 
 using Microsoft.Extensions.Logging;
 using MidstreamHub.Contracts.Messages.Commands;
@@ -9,6 +9,7 @@ public class NominationFulfillmentSaga :
     Saga<NominationFulfillmentSagaData>,
     IAmStartedByMessages<NominationSubmitted>,
     IHandleMessages<MovementScheduled>,
+    IHandleMessages<MovementInTransit>,
     IHandleMessages<MovementConfirmed>,
     IHandleMessages<VolumesReconciled>,
     IHandleMessages<VarianceThresholdExceeded>,
@@ -44,14 +45,26 @@ public class NominationFulfillmentSaga :
         });
     }
 
-    public Task Handle(MovementScheduled message, IMessageHandlerContext context)
+    public async Task Handle(MovementScheduled message, IMessageHandlerContext context)
     {
         Data.MovementId = message.MovementId;
         Data.Status = "MovementScheduled";
 
         _logger.LogInformation("Movement {MovementId} scheduled for Nomination {NominationId}", message.MovementId, Data.NominationId);
 
-        return Task.CompletedTask;
+        await context.Publish(new NominationScheduled { NominationId = Data.NominationId });
+    }
+
+    public async Task Handle(MovementInTransit message, IMessageHandlerContext context)
+    {
+        Data.Status = "InTransit";
+
+        _logger.LogInformation(
+            "Movement {MovementId} in transit for Nomination {NominationId}",
+            message.MovementId,
+            Data.NominationId);
+
+        await context.Publish(new NominationInProgress { NominationId = Data.NominationId });
     }
 
     public async Task Handle(MovementConfirmed message, IMessageHandlerContext context)
@@ -135,6 +148,7 @@ public class NominationFulfillmentSaga :
         mapper.MapSaga(saga => saga.NominationId)
             .ToMessage<NominationSubmitted>(msg => msg.NominationId)
             .ToMessage<MovementScheduled>(msg => msg.NominationId)
+            .ToMessage<MovementInTransit>(msg => msg.NominationId)
             .ToMessage<MovementConfirmed>(msg => msg.NominationId)
             .ToMessage<VolumesReconciled>(msg => msg.NominationId)
             .ToMessage<VarianceThresholdExceeded>(msg => msg.NominationId)

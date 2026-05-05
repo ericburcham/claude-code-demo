@@ -121,14 +121,21 @@ public class BalancePeriodTests
 
     private static BalancePeriod CreateBalancePeriod(decimal planned, decimal actual)
     {
-        return new BalancePeriod(
-            Guid.NewGuid(),
-            DateTime.Now.AddDays(-1),
-            DateTime.Now,
-            Guid.NewGuid(),
-            Guid.NewGuid(),
-            planned,
-            actual,
-            "bbl");
+        var variance = actual - planned;
+        var variancePercent = planned != 0 ? (variance / planned) * 100 : 0m;
+
+        return new BalancePeriod
+        {
+            Id = Guid.NewGuid(),
+            PeriodStart = DateTime.Now.AddDays(-1),
+            PeriodEnd = DateTime.Now,
+            NominationId = Guid.NewGuid(),
+            MovementId = Guid.NewGuid(),
+            PlannedVolumeAmount = planned,
+            ActualVolumeAmount = actual,
+            UnitOfMeasure = "bbl",
+            Variance = variance,
+            VariancePercent = variancePercent,
+        };
     }
 }

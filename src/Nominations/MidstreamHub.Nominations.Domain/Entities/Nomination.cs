@@ -6,40 +6,17 @@ using MidstreamHub.Nominations.Domain.Enums;
 
 public class Nomination : AggregateRoot<Guid>
 {
-    public Nomination(
-        Guid id,
-        string nominationNumber,
-        ContractReference contractReference,
-        ProductCode productCode,
-        Volume nominatedVolume,
-        DateTime nominationDate,
-        DateTime scheduledDeliveryDate)
-    {
-        Id = id;
-        NominationNumber = nominationNumber;
-        ContractReference = contractReference;
-        ProductCode = productCode;
-        NominatedVolume = nominatedVolume;
-        NominationDate = nominationDate;
-        ScheduledDeliveryDate = scheduledDeliveryDate;
-        Status = NominationStatus.Submitted;
-    }
+    public string NominationNumber { get; init; } = string.Empty;
 
-    private Nomination()
-    {
-    }
+    public ContractReference ContractReference { get; init; } = null!;
 
-    public string NominationNumber { get; private set; } = string.Empty;
+    public ProductCode ProductCode { get; init; } = null!;
 
-    public ContractReference ContractReference { get; private set; } = null!;
+    public Volume NominatedVolume { get; init; } = null!;
 
-    public ProductCode ProductCode { get; private set; } = null!;
+    public DateTime NominationDate { get; init; }
 
-    public Volume NominatedVolume { get; private set; } = null!;
-
-    public DateTime NominationDate { get; private set; }
-
-    public DateTime ScheduledDeliveryDate { get; private set; }
+    public DateTime ScheduledDeliveryDate { get; init; }
 
     public NominationStatus Status { get; private set; }
 

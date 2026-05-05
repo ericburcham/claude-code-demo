@@ -161,6 +161,36 @@ for svc in ACTIVE_SERVICES:
     )
 
 # ============================================================================
+# Nominations Saga Worker
+# ============================================================================
+
+docker_build(
+    "midstreamhub/nominations-saga",
+    context=".",
+    dockerfile="docker/Dockerfile.nominations-saga",
+    only=[
+        "docker/certs",
+        "src/MidstreamHub.sln",
+        "src/Directory.Build.props",
+        "src/Directory.Packages.props",
+        "src/StyleCopAnalyzers.ruleset",
+        "src/stylecop.json",
+        "src/nuget.config",
+        "local-nuget",
+        "src/Shared",
+        "src/Nominations/MidstreamHub.Nominations.Saga",
+    ],
+)
+
+k8s_yaml("k8s/services/nominations-saga.yaml")
+
+k8s_resource(
+    "nominations-saga",
+    resource_deps=["nservicebus-migrations", "nominations-migrations", "rabbitmq"],
+    labels=["services"],
+)
+
+# ============================================================================
 # React Frontend
 # ============================================================================
 

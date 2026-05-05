@@ -40,5 +40,9 @@ public class AccountingInfrastructureModule : Module
             };
             return new NominationsApiClient(httpClient);
         }).As<INominationsApiClient>().InstancePerLifetimeScope();
+
+        builder.RegisterType<Persistence.AccountingDataSeeder>()
+            .AsSelf()
+            .InstancePerLifetimeScope();
     }
 }
